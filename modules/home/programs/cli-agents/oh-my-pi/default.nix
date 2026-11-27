@@ -8,8 +8,6 @@
 with lib; let
   cfg = config.programs.cli-agents.oh-my-pi;
 
-  sharedExtensions = import ../../../../../pkgs/pi-mono/extensions {inherit pkgs;};
-
   # The released `omp-linux-x64` binary bundles its own Bun runtime, so it does
   # not hit the nixpkgs Bun version check. Wrap it to source runtime env files
   # (e.g. agenix secrets) before launching, in the order configured.
@@ -109,10 +107,6 @@ in {
         ".omp/agent/AGENTS.md".source = ../shared/AGENTS.md;
         # ".omp/agent/WATCHDOG.md".source = ./WATCHDOG.md;
         ".omp/agent/extensions/ask-open-question.ts".source = ./extensions/ask-open-question.ts;
-        ".omp/agent/extensions/docs-rs" = {
-          source = sharedExtensions."docs-rs".src;
-          recursive = true;
-        };
         ".omp/agent/extensions/plannotator" = {
           source = plannotatorExt;
           recursive = true;
