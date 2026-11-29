@@ -28,6 +28,7 @@
       kdePackages.gwenview
       file-roller
       feishin
+      notepad-next
       ida-pro
       radius2
       unstable.amdtop
