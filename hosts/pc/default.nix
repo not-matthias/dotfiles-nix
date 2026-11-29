@@ -134,7 +134,7 @@
     language-study.enable = true;
     self-bot.enable = true;
     kaneo = {
-      enable = true;
+      enable = false;
       publicUrl = "http://pc.ide-snares.ts.net:5173";
     };
     tuned = {
@@ -154,7 +154,7 @@
       localBackup.enable = true;
       remoteBackup.enable = false;
     };
-    audiomuse-ai.enable = true;
+    audiomuse-ai.enable = false;
     navidrome = {
       enable = true;
       musicFolder = "/home/${user}/Music";
@@ -165,7 +165,7 @@
         LogLevel = "info";
       };
     };
-    octo-fiesta.enable = true;
+    octo-fiesta.enable = false;
     systembus-notify.enable = lib.mkForce true;
     vpn.enable = true;
     hindsight = {
