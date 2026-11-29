@@ -21,6 +21,19 @@
     memoryPercent = lib.mkDefault 25;
   };
 
+  # sched_ext scheduler biased toward interactive tasks; keeps the desktop
+  # responsive under heavy build load. Only x86 hosts run a sched_ext kernel.
+  services.scx = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
+    enable = true;
+    scheduler = "scx_bpfland";
+    extraArgs = [
+      "--primary-domain"
+      "performance"
+    ];
+  };
+  # Push nix builds further down so scx_bpfland favors interactive tasks.
+  systemd.services.nix-daemon.serviceConfig.Nice = 10;
+
   # Logs hardware errors (MCEs, ECC, PCIe AER) so silent reboots from
   # uncorrectable errors leave a trail in `ras-mc-ctl --errors`.
   hardware.rasdaemon.enable = true;

@@ -223,14 +223,6 @@ in {
 
   services = {
     ratbagd.enable = true;
-    scx = {
-      enable = true;
-      scheduler = "scx_bpfland";
-      extraArgs = [
-        "--primary-domain"
-        "performance"
-      ];
-    };
     kokoro.enable = true;
     multi-scrobbler.enable = true;
     restic = {
@@ -378,7 +370,4 @@ in {
       tmpfsSize = "16G";
     };
   };
-  # scx_bpfland biases CPU toward interactive tasks; nudge nix builds further
-  # down so the desktop stays responsive under heavy build load.
-  systemd.services.nix-daemon.serviceConfig.Nice = 10;
 }
