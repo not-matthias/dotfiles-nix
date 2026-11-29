@@ -169,7 +169,7 @@
     systembus-notify.enable = lib.mkForce true;
     vpn.enable = true;
     hindsight = {
-      enable = true;
+      enable = false;
       decisionBackend = "rocm";
     };
   };
