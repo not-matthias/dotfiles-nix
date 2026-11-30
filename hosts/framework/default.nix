@@ -93,7 +93,6 @@ in {
       low-battery-alert.enable = true;
       niri-organize.enable = true;
       nixvim.enable = true;
-      idasql.enable = true;
       cli-agents.programSkills.knife = lib.mkIf (lib.elem pkgs.knife config.home.packages) ../../modules/home/programs/cli-agents/shared/program-skills/knife;
       btop.enable = true;
       obsidian = {
