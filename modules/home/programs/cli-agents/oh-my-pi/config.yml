@@ -114,7 +114,7 @@ dev:
 modelRoles:
   default: anthropic/claude-opus-5-5:auto
   tiny: anthropic/claude-sonnet-5-5:auto
-  commit: google-antigravity/gemini-3.8-flash
+  commit: openai-codex/gpt-6-luna
   task: anthropic/claude-opus-5-5:auto
   smol: anthropic/claude-sonnet-5-5:auto
   advisor: anthropic/claude-sonnet-5-5:auto
@@ -140,7 +140,7 @@ task:
   # agentAdvisor:
   #   task: "on"
   agentModelOverrides:
-    scout: google-antigravity/gemini-3.8-flash
+    scout: openai-codex/gpt-6-luna:auto
     solver: openai-codex/gpt-6.2-sol:auto
     reviewer: openai-codex/gpt-6-luna:auto
     security-reviewer: openai-codex/gpt-6-luna:auto
@@ -153,8 +153,7 @@ retry:
   # instead of failing the turn at retry.maxDelayMs.
   waitForUsageReset: true
   fallbackChains:
-    google-antigravity/gemini-3.8-flash:
-      - openai-codex/gpt-6-luna
+    openai-codex/gpt-6-luna:
       - anthropic/claude-sonnet-5-5
     openai-codex/gpt-6.2-sol:
       - anthropic/claude-fable-5-2
@@ -169,7 +168,6 @@ retry:
       - openai-codex/gpt-6.2-sol
     image:
       - openai/gpt-image-1
-      - google-antigravity/gemini-3-pro-image
       - xai/grok-imagine-image
       - xai-oauth/grok-imagine-image
       - openrouter/google/gemini-3-pro-image-preview
