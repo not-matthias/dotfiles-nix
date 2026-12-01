@@ -34,7 +34,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | solidtime desktop | `0.3.2` (`pkgs/solidtime.nix`) |
 | soulsync | `3.6.9` (updated 2026-11-25) |
 | terminal-browser | `0.16.3` (updated 2026-11-25) |
-| tern | `0.9.34` (updated 2026-11-25) |
+| tern | `0.9.41` (updated 2026-12-01) |
 | tldraw-offline | `1.24.1` (updated 2026-11-25) |
 | vmprotect | `demo` (no numeric release identified) |
 
