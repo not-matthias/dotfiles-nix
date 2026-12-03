@@ -81,6 +81,8 @@ tools:
     enabled: true
 secrets:
   enabled: true
+stt:
+  enabled: true
 stream:
   # Connection strings carry their password inline, and a shell expands them
   # before omp records the command, so the credential-shaped part is stripped
