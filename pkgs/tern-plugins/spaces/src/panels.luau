@@ -45,6 +45,9 @@ local drawn: { [number]: Drawn } = {}
 local opening = {}
 -- One reopen per tab per width until one fits; a layout that clamps the ratio would otherwise loop.
 local reopened = {}
+-- tab -> the pane the panel was last moved beside; one move per target, so a layout that keeps
+-- the panel elsewhere cannot loop.
+local relocated = {}
 local queue: { [number]: Update } = {}
 local scheduled = false
 local shown: number? = nil
@@ -122,6 +125,20 @@ local function leaves(node: TabTree, order: { [number]: number }, index: number)
     return index + 1
   end
   return leaves(node[2], order, leaves(node[1], order, index))
+end
+
+-- The tab's first pane in layout order (leftmost, then topmost), skipping the panels.
+local function firstLeaf(node: TabTree, skip: { [number]: any }): number?
+  if node.pane then
+    return if skip[node.pane] then nil else node.pane
+  end
+  return firstLeaf(node[1], skip) or firstLeaf(node[2], skip)
+end
+
+-- The panel belongs before every other pane.
+local function misplaced(cx: WindowCx, tab: number, pane: number): boolean
+  local layout = cx.session:layout(tab)
+  return layout ~= nil and firstLeaf(layout.root, {}) ~= pane
 end
 
 -- Every window must keep the same duplicate, and pane ids are window-local: the shared layout decides.
@@ -423,6 +440,8 @@ function module.sync(cx: WindowCx, state, contentFor: (session: number) -> Conte
   for _, tab in state.tabs do
     liveTabs[tab.id] = true
     local target = content[tab.id]
+    local layout = if target then cx.session:layout(tab.id) else nil
+    target = if layout then firstLeaf(layout.root, owned) or target else target
     if not target then
       continue
     end
@@ -447,6 +466,16 @@ function module.sync(cx: WindowCx, state, contentFor: (session: number) -> Conte
       drawn[pane] = nil
       continue
     end
+    if visible and misplaced(cx, tab.id, pane) then
+      if relocated[tab.id] ~= target then
+        relocated[tab.id] = target
+        cx.layout:close(pane)
+        drawn[pane] = nil
+        continue
+      end
+    elseif visible then
+      relocated[tab.id] = nil
+    end
     if visible and fitWidth(cx, tab.id, pane) then
       continue
     end
@@ -470,6 +499,11 @@ function module.sync(cx: WindowCx, state, contentFor: (session: number) -> Conte
   for tab in reopened do
     if not liveTabs[tab] then
       reopened[tab] = nil
+    end
+  end
+  for tab in relocated do
+    if not liveTabs[tab] then
+      relocated[tab] = nil
     end
   end
   for tab in reported do

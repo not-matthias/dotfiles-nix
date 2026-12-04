@@ -864,6 +864,30 @@ def test_equalize_keeps_the_sidebar_width(tern):
     assert_width_settles(tern, initial)
 
 
+def test_sidebar_moved_between_splits_returns_to_the_left_edge(tern):
+    initial = tern.until(lambda: sidebar_width(tern))
+    left = tern.terminal()["pane"]
+    tern.keys("ctrl+b", "v")
+    tern.until(lambda: tern.terminal()["pane"] != left)
+    right = tern.terminal()["pane"]
+    tab = tern.terminal()["tab"]
+    # The pane listed first now sits right of the newer one.
+    tern.lua(f"cx.layout:move({left}, {right}, 'swap', {{focus=false}})")
+
+    def first_leaf():
+        node = tern.lua_json(f"cx.session:layout({tab})")["root"]
+        while "pane" not in node:
+            node = node["1"]
+        return node["pane"]
+
+    # Twice: the same misplacement must be fixed every time, not only the first.
+    for _ in range(2):
+        old = tern.until(lambda: shown_sidebar(tern))
+        tern.lua(f"cx.layout:move({old}, {right}, 'right', {{focus=false}})")
+        tern.until(lambda: (sidebar := shown_sidebar(tern)) and sidebar == first_leaf())
+        assert_width_settles(tern, initial)
+
+
 def test_sidebar_takes_the_width_another_window_saved(tern):
     initial = tern.until(lambda: sidebar_width(tern))
     tern.extend_plugin(SAVE_WIDTH_COMMAND)
