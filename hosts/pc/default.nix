@@ -10,6 +10,7 @@
   imports = [
     ./hardware-configuration.nix
     ./kernel-build.nix
+    ../framework/work.nix
     nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
     flakes.win11-kvm.nixosModules.default
   ];
@@ -228,6 +229,8 @@
 
   virtualisation = {
     podman.enable = true;
+    docker.enable = true; # Required for work (exec service)
+    docker.package = pkgs.docker_29;
     qemu.enable = true;
   };
 
