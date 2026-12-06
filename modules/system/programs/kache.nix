@@ -7,7 +7,7 @@
   cfg = config.programs.kache;
   configFile = (pkgs.formats.toml {}).generate "kache-config.toml" {
     cache = {
-      local_max_size = "100GB";
+      local_max_size = "60GB";
       cache_executables = true;
       adaptive_incremental = true;
 
