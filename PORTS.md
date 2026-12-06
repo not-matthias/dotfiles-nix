@@ -19,6 +19,7 @@
 10999 = redlib
 3002 = logto admin
 3001 = logto
+3020 = taskwarrior-web
 9091 = authelia
 8123 = home-assistant
 24→5006 = actual-budget

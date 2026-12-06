@@ -20,6 +20,7 @@
         config = lib.mkIf config.programs.taskwarrior.enable {
           services.taskwarrior-web = {
             enable = osConfig.networking.hostName == "pc";
+            port = 3020;
             package = let
               system = pkgs.stdenv.hostPlatform.system;
               webPackage = flakes.taskwarrior-web.packages.${system}.default;
@@ -131,7 +132,7 @@
 
       services.caddy.virtualHosts."todo.${domain}".extraConfig = ''
         encode zstd gzip
-        reverse_proxy http://127.0.0.1:3000
+        reverse_proxy http://127.0.0.1:${toString config.home-manager.users.${user}.services.taskwarrior-web.port}
       '';
     })
   ];
