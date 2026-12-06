@@ -23,6 +23,7 @@ Capture reproducible CPU workloads with `samply`, then inspect the resulting Fir
 ## Route by the task
 
 - **Capture a command, service, Rust test, or benchmark**: read [capture-workflows.md](references/capture-workflows.md).
+- **Capture fails before the target starts** (`Failed to start profiling: mmap failed`, `level needs to be set to 1 or lower`, `perf_event_paranoid`, `perf_event_mlock_kb`): read [linux-perf-access.md](references/linux-perf-access.md).
 - **A `.jslb`/`.jslb.gz` file or a format error** (`Could not parse the input file as JSON`, `LinuxPerf(UnrecognizedMagicValue)`): read [jslb-format.md](references/jslb-format.md) before renaming, importing, or converting the file.
 - **Profile tables, stack walking, exact binary matching, or NixOS symbolication**: read [firefox-profiler-format.md](references/firefox-profiler-format.md).
 - **Offline thread, library, flat-hotspot, or call-tree analysis**: read [scripts.md](references/scripts.md) and use the existing `scripts/analyze_profile.py` entry point.
@@ -81,6 +82,7 @@ The analyzer accepts `profile.json`, `profile.json.gz`, or JSON on stdin. It lis
 ## Resources
 
 - [capture-workflows.md](references/capture-workflows.md) — command, service, Rust test, Rust benchmark, short-command, and before/after recipes.
+- [linux-perf-access.md](references/linux-perf-access.md) — perf_event_paranoid and mlock-quota fixes, kernel-matched perf without sudo.
 - [jslb-format.md](references/jslb-format.md) — conditional JSLB detection, `load` versus `import`, and support probing.
 - [firefox-profiler-format.md](references/firefox-profiler-format.md) — profile tables, stack relationships, and exact offline symbolication.
 - [scripts.md](references/scripts.md) — bundled analyzer interface and JSON-only limitation.
