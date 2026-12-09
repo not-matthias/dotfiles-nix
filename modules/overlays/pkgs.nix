@@ -113,9 +113,6 @@
       plannotator = super.callPackage ../../pkgs/plannotator.nix {};
     })
     (_self: super: {
-      tldraw-offline = super.callPackage ../../pkgs/tldraw-offline.nix {};
-    })
-    (_self: super: {
       terminal-browser = super.callPackage ../../pkgs/terminal-browser.nix {};
     })
     (import ../../pkgs/ida-pro)

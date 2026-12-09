@@ -46,7 +46,6 @@ in {
 
       # vmprotect
       radius2
-      tldraw-offline
       knife
 
       # Install desktop apps rather than websites
