@@ -26,7 +26,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | linear-cli | `3.1.0` (updated 2026-11-25) |
 | lmstudio | `0.4.24-1` |
 | mcporter | `0.17.1` (updated 2026-11-25) |
-| oh-my-pi | `19.4.9` (updated 2026-12-09) |
+| oh-my-pi | `19.4.11` (updated 2026-12-10) |
 | openclaw desktop | `2026.9.5` (`pkgs/openclaw.nix`) |
 | paper-mono | `1.000` |
 | plannotator | `0.29.4` (updated 2026-11-25) |
