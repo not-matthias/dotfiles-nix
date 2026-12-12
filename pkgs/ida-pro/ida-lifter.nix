@@ -33,7 +33,6 @@ in
     cmakeFlags = [
       "-DCMAKE_BUILD_TYPE=Release"
       "-DIDA_SDK_DIR=${ida-sdk}"
-      "-DCMAKE_CXX_FLAGS=-Wno-error -Wno-format-security"
     ];
 
     preConfigure = ''
