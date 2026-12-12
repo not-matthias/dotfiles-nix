@@ -19,6 +19,9 @@
     APP_SECRET = "your-app-secret-here";
   };
 in {
+  # Keep the OCI-container setup; nixpkgs 26.11 ships its own services.twenty.
+  disabledModules = ["services/web-apps/twenty.nix"];
+
   options.services.twenty = {
     enable = lib.mkEnableOption "Twenty CRM service";
     version = lib.mkOption {
