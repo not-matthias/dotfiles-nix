@@ -38,8 +38,6 @@ memory:
 #   polyphonicRecall: true
 #   proactiveLinking: true
 #   scoping: per-project-tagged
-sharpshooter:
-  model: openai-codex/gpt-6-luna
 autolearn:
   enabled: true
   autoContinue: true
