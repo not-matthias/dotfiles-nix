@@ -15,7 +15,6 @@ in {
       default = [
         "findcrypt"
         "lightkeeper"
-        "wasm"
         "machinelearning"
         "sleighdevtools"
       ];

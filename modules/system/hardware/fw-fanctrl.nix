@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  unstable,
   ...
 }: let
   cfg = config.hardware.fw-fanctrl;
@@ -49,27 +48,16 @@ in {
     };
   };
 
-  # Override the package to use unstable version
   config = lib.mkIf cfg.enable {
     # Keep a shell's Python package paths from shadowing this application's closure.
-    hardware.fw-fanctrl.package = lib.mkDefault (pkgs.symlinkJoin {
-      name = "fw-fanctrl";
-      meta =
-        unstable.fw-fanctrl.meta
-        // {
-          mainProgram = "fw-fanctrl";
-        };
-      paths = [unstable.fw-fanctrl];
-      nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram $out/bin/fw-fanctrl --unset PYTHONPATH
-      '';
-    });
-    hardware.fw-fanctrl.ectoolPackage = lib.mkDefault unstable.fw-ectool;
+    # overrideAttrs keeps `.override`, which the upstream module uses to inject framework-tool.
+    hardware.fw-fanctrl.package = lib.mkDefault (pkgs.fw-fanctrl.overrideAttrs (old: {
+      makeWrapperArgs = (old.makeWrapperArgs or []) ++ ["--unset" "PYTHONPATH"];
+    }));
 
     # Upstream only ships lazy/medium/agile/...; these are repo-local, so hosts
     # can select them by name.
-    hardware.fw-fanctrl.config.strategies = {
+    hardware.fw-fanctrl.settings.strategies = {
       # Silence at idle without a throttling cliff: holds a low duty while the
       # machine is unloaded, then ramps to full before the thermal limit.
       night = {

@@ -1,13 +1,13 @@
 {...}: {
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    RuntimeMaxUse=100M
-    MaxRetentionSec=7day
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    RuntimeMaxUse = "100M";
+    MaxRetentionSec = "7day";
 
     # Store journals persistently but compress them
-    Storage=persistent
-    Compress=yes
-  '';
+    Storage = "persistent";
+    Compress = "yes";
+  };
 
   systemd.coredump.settings.Coredump = {
     Storage = "none";

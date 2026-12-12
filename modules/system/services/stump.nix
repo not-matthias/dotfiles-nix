@@ -6,6 +6,9 @@
 }: let
   cfg = config.services.stump;
 in {
+  # Keep the OCI-container setup; nixpkgs 26.11 ships its own services.stump.
+  disabledModules = ["services/web-apps/stump.nix"];
+
   options.services.stump = {
     enable = lib.mkEnableOption "Enable stump";
     booksDir = lib.mkOption {

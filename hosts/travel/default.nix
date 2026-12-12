@@ -81,7 +81,6 @@
         extensions = [
           "findcrypt"
           "lightkeeper"
-          "wasm"
           "machinelearning"
           "sleighdevtools"
         ];

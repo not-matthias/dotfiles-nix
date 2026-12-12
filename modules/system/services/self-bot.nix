@@ -3,12 +3,17 @@
   domain,
   flakes,
   lib,
+  pkgs,
   user,
   utils,
   ...
 }: let
   home = config.users.users.${user}.home;
-  package = flakes.self-bot.packages.${config.nixpkgs.hostPlatform.system}.default;
+  # nixpkgs' cargo setup hook sets LIBSQLITE3_SYS_USE_PKG_CONFIG, so sqlx needs system sqlite.
+  package = flakes.self-bot.packages.${config.nixpkgs.hostPlatform.system}.default.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.pkg-config];
+    buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite];
+  });
   port = 4310;
   origin = "https://self-bot.${domain}";
 in {

@@ -6,6 +6,9 @@
 }: let
   cfg = config.programs.worktrunk;
 in {
+  # Keep the local module; home-manager 26.11 ships its own programs.worktrunk.
+  disabledModules = ["programs/worktrunk.nix"];
+
   options.programs.worktrunk.enable = lib.mkEnableOption "Worktrunk git worktree manager";
 
   config = lib.mkIf cfg.enable {

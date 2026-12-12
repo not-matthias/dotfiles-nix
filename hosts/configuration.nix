@@ -23,13 +23,16 @@
 
   # sched_ext scheduler biased toward interactive tasks; keeps the desktop
   # responsive under heavy build load. Only x86 hosts run a sched_ext kernel.
-  services.scx = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
+  services.scx-loader = lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
     enable = true;
-    scheduler = "scx_bpfland";
-    extraArgs = [
-      "--primary-domain"
-      "performance"
-    ];
+    config = {
+      default_sched = "scx_bpfland";
+      default_mode = "Auto";
+      scheds.scx_bpfland.auto_mode = [
+        "--primary-domain"
+        "performance"
+      ];
+    };
   };
   # Push nix builds further down so scx_bpfland favors interactive tasks.
   systemd.services.nix-daemon.serviceConfig.Nice = 10;

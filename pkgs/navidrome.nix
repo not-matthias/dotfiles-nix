@@ -4,6 +4,7 @@
   fetchurl,
   makeWrapper,
   ffmpeg-headless,
+  pkgsCross,
   ffmpegSupport ? true,
   plugins ? [],
 }: let
@@ -20,7 +21,7 @@
   };
   source = sources.${stdenvNoCC.hostPlatform.system};
 in
-  stdenvNoCC.mkDerivation {
+  stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "navidrome";
     inherit version;
 
@@ -43,7 +44,7 @@ in
           find ${plugin}/share/ -type f -name '*.ndp' \
             -exec ln -s {} "$out/share/plugins/${plugin.bundleName or plugin.pname}.ndp" \;
         '')
-        plugins}
+        finalAttrs.passthru.plugins}
       runHook postInstall
     '';
 
@@ -52,7 +53,14 @@ in
         --prefix PATH : ${lib.makeBinPath [ffmpeg-headless]}
     '';
 
-    passthru = {inherit plugins;};
+    passthru = {
+      inherit plugins;
+      # Same interface as nixpkgs' navidrome, used by services.navidrome.withPlugins.
+      withPlugins = f:
+        finalAttrs.finalPackage.overrideAttrs (old: {
+          passthru = old.passthru // {plugins = old.passthru.plugins ++ f pkgsCross.wasi32.navidromePlugins;};
+        });
+    };
 
     meta = {
       description = "Music server and streamer compatible with Subsonic/Airsonic";
@@ -62,4 +70,4 @@ in
       mainProgram = "navidrome";
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
     };
-  }
+  })

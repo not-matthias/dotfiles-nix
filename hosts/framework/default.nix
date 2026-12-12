@@ -307,7 +307,7 @@ in {
     fingerprint.enable = true;
     fw-fanctrl = {
       enable = true;
-      config = {
+      settings = {
         defaultStrategy = "quiet";
         strategyOnDischarging = "quiet";
       };

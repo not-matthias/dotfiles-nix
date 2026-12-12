@@ -37,7 +37,11 @@
     backhub = {
       enable = true;
       # Select the host package without the upstream module's deprecated pkgs.system default.
-      package = flakes.backhub.packages.${pkgs.stdenv.hostPlatform.system}.backhub;
+      # nixpkgs' cargo setup hook sets LIBSQLITE3_SYS_USE_PKG_CONFIG, overriding rusqlite's bundled feature.
+      package = flakes.backhub.packages.${pkgs.stdenv.hostPlatform.system}.backhub.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.pkg-config];
+        buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite];
+      });
       # Provisioned outside this flake; contains only the raw GitHub token.
       secretFile = "/run/secrets/backhub-github-token";
       settings = {
@@ -182,7 +186,7 @@
     ssd.enable = true;
     fw-fanctrl = {
       enable = true;
-      config = {
+      settings = {
         # The Desktop has no battery, so `ectool battery` fails and fw-fanctrl's
         # is_on_ac() is always false: only strategyOnDischarging is honoured.
         # Strix Halo idles near 75 °C, where "quiet" caps the fan at 40% (~950 RPM),

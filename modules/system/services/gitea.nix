@@ -14,7 +14,6 @@ in {
           HTTP_PORT = 11430;
 
           ROOT_URL = "https://git.${domain}";
-          DOMAIN = "git.${domain}";
         };
         service = {
           DISABLE_REGISTRATION = true;
