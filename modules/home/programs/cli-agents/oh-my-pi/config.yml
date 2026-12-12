@@ -94,7 +94,7 @@ stream:
     - '(?i)\b[a-z][a-z0-9+.-]*://[^\s/@:]+:[^\s/@]+@'
 compaction:
   modelThresholds:
-    "anthropic/claude-*": "f300000"
+    "anthropic/claude-*": "f400000"
   handoffSaveToDisk: true
   experimentalContextManagement: true
 dev:
