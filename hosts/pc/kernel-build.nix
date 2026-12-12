@@ -21,8 +21,8 @@
 in {
   programs.ccache.enable = true;
   nix.settings = {
-    cores = 0;
-    max-jobs = 1;
+    cores = 16;
+    max-jobs = 4;
     extra-sandbox-paths = [config.programs.ccache.cacheDir];
   };
 
