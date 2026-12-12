@@ -58,10 +58,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     niri.url = "github:sodiboo/niri-flake";
-    vicinae = {
-      url = "github:vicinaehq/vicinae";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    vicinae.url = "github:vicinaehq/vicinae";
     hokum = {
       url = "github:anomalyco/hokum/f30af6ae2762bf9a3b41b9cbccac6e01cbed08ab";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
