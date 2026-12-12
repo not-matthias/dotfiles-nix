@@ -42,9 +42,7 @@ local function snapshot(cx: WindowCx)
   return state
 end
 
-local function directoryName(path: string): string
-  return string.match(path, "([^/]+)/?$") or path
-end
+local directoryName = stateModel.lastSegment
 
 -- Session names are shared with every attached window, but the record of names typed by hand
 -- (CUSTOM_NAME_PREFIX) stays on the machine that typed them. A name therefore follows `cd` only

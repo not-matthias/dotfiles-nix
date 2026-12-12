@@ -5,6 +5,12 @@ local branches = {}
 local lastDirectoryPane = {}
 local directoryPaneIds = {}
 
+-- The last segment of a path. Anchored at the start: an unanchored pattern is retried at every
+-- byte, which costs most of the 50 ms callback budget once per pane on a slow processor.
+local function lastSegment(path: string): string
+  return string.match(path, "^.*/([^/]+)/?$") or string.match(path, "^([^/]+)/?$") or path
+end
+
 local function directoryPanes(panes, tabs)
   local byId = {}
   local byTab = {}
@@ -118,7 +124,7 @@ local function agentStates(cx: WindowCx, state): { [number]: string }
       continue
     end
 
-    local program = string.match(pane.program or "", "([^/]+)$")
+    local program = lastSegment(pane.program or "")
     if program == "omp" or program == "pi" or program == "claude" or program == "codex" then
       local state = if pane.busy then "working" else "present"
       if not states[session] or priority[state] > priority[states[session]] then
@@ -180,6 +186,7 @@ local function focus(ev: FocusEvent)
 end
 
 return {
+  lastSegment = lastSegment,
   directoryPanes = directoryPanes,
   sidebarModel = sidebarModel,
   focus = focus,
