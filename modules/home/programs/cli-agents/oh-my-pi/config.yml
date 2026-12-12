@@ -180,6 +180,8 @@ providers:
   # Keep working on Anthropic's low-priority lane when a 5h limit is hit and the lane is offered.
   anthropic:
     slowMode: auto
+    # Save refused requests and partial replies to ~/.omp/logs/http-400-requests/.
+    dumpRefusals: true
 
 # Load marketplace skills explicitly through the wgit codspeed-marketplace skill.
 enabledProviders: []
