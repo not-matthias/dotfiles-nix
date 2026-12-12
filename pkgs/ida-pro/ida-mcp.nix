@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "ida-mcp";
-  version = "20261028.0.3";
+  version = "20261207.0.1";
 
   src = fetchFromGitHub {
     owner = "HexRaysSA";
     repo = "ida-mcp";
-    rev = "v20261028.0.3";
-    hash = "sha256-AoCC/MFOsXXbIK0wqe25cnKYVV/Z9g5uKHnZqlL/RPY=";
+    rev = "v20261207.0.1";
+    hash = "sha256-eQ738MFGY6aPcU0fSDH4SDR9GqAKCEKAR3j9JASxAN0=";
   };
 
   dontBuild = true;

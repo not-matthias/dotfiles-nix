@@ -5,12 +5,12 @@
 }: let
   idapro = python313Packages.buildPythonPackage {
     pname = "idapro";
-    version = "0.0.10";
+    version = "0.0.12";
     pyproject = true;
     src = python313Packages.fetchPypi {
       pname = "idapro";
-      version = "0.0.10";
-      hash = "sha256-QXwDxGBdGEF+Rw9qdI45eznW1YKevTu97dkv9bkJLRE=";
+      version = "0.0.12";
+      hash = "sha256-1vEdUSamuat/AWVzxnSjtapFzzhYn4s9GyhMHI/M1p8=";
     };
     build-system = [python313Packages.setuptools];
     doCheck = false;

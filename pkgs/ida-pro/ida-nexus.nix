@@ -5,12 +5,12 @@
   python313Packages,
   ida-domain,
 }: let
-  version = "0.14.2";
+  version = "0.14.4";
   src = fetchFromGitHub {
     owner = "HexRaysSA";
     repo = "ida-nexus";
     rev = "v${version}";
-    hash = "sha256-gz5hf6n0WL7PluCXPmn1MrzygObNZPycPaBd8LN6HDE=";
+    hash = "sha256-v4Ppm+fPcy/AJhgjH1cZfCbOxXSDXCr4E93TlkZg5Ik=";
   };
 
   plugin = stdenvNoCC.mkDerivation {

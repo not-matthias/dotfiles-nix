@@ -9,13 +9,13 @@
 }:
 pkgs.stdenv.mkDerivation rec {
   pname = "ida-hrtng";
-  version = "unstable-2026-08-30";
+  version = "3.9.118";
 
   src = fetchFromGitHub {
     owner = "KasperskyLab";
     repo = "hrtng";
-    rev = "eb6b9c203a5f3a84c90d982ebf8981683233f231";
-    hash = "sha256-zLv0m7eDxWuzzkqs2mfl0lgUJZQpWEv4yQVsER7mgYw=";
+    rev = "v${version}";
+    hash = "sha256-im6MizmRN1PGQokPp8wto8Q6ozhE9Q+VTmcbcK3Aax8=";
     fetchSubmodules = true;
   };
 

@@ -45,17 +45,17 @@ Sources are `pkgs/ida-pro/<name>.nix`.
 |---|---|
 | ida-pro | `9.4` |
 | ida-sdk-source | `9.4`; tag `v9.4.0-sdk.1` |
-| bindiff | `release-20260302-1` |
+| bindiff | `release-20261102-1` (updated 2026-12-12) |
 | binsync | `5.15.4` (updated 2026-11-25) |
 | headless-ida | `0.6.8` |
 | ida-bitopt | `1.0.1` |
 | ida-d810 | `unstable-2026-08-30`; commit `87fe12ca9cfb` |
 | ida-domain | `0.6.0` (updated 2026-11-25) |
 | ida-guides | `1.3.0` (source URL uses `main`, content fixed by hash) |
-| ida-hrtng | `unstable-2026-08-30`; commit `eb6b9c203a5f` |
+| ida-hrtng | `3.9.118`; tag `v3.9.118` (updated 2026-12-12) |
 | ida-lifter | `2.7.0` (updated 2026-11-25) |
-| ida-mcp | `20261028.0.3`; tag `v20261028.0.3` (updated 2026-11-25) |
-| ida-nexus | `0.14.2`; tag `v0.14.2` (updated 2026-11-25) |
+| ida-mcp | `20261207.0.1`; tag `v20261207.0.1` (updated 2026-12-12) |
+| ida-nexus | `0.14.4`; tag `v0.14.4` (updated 2026-12-12) |
 | ida-sigmaker | `v1.17.0` (updated 2026-11-25) |
 | ida-structor | `2.2.0`; tag `v2.2.0` (updated 2026-11-25) |
 | ida-theme-explorer | `1.0.3` |
@@ -71,7 +71,7 @@ Sources are `pkgs/ida-pro/<name>.nix`.
 | firecrawl-py | `4.19.0` | `pkgs/hermes-agent.nix` |
 | agent-client-protocol | `0.8.1` | `pkgs/hermes-agent.nix` |
 | declib | `4.5.0` | `pkgs/ida-pro/binsync.nix` |
-| idapro | `0.0.10` | `pkgs/ida-pro/ida-domain.nix` |
+| idapro | `0.0.12` | `pkgs/ida-pro/ida-domain.nix` |
 
 ## Other software and plugins
 
