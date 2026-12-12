@@ -303,6 +303,7 @@ in {
     };
     bluetooth.enable = true;
     sound.enable = true;
+    framework.laptop13.audioEnhancement.enable = true;
     ssd.enable = true;
     fingerprint.enable = true;
     fw-fanctrl = {
