@@ -59,8 +59,9 @@ advisor:
 github:
   enabled: true
 bash:
-  autoBackground:
-    enabled: true
+  # Refuse stash, reset --hard, branch switches and pull/rebase in a repo's main
+  # checkout, which concurrent agents share.
+  gitGuard: true
 browser:
   relay: true
 completion:
@@ -77,9 +78,6 @@ claudeResets:
   autoRedeemFable: "no"
 astGrep:
   enabled: true
-tools:
-  speculativeExecution:
-    enabled: true
 secrets:
   enabled: true
 stt:
@@ -97,6 +95,11 @@ compaction:
     "anthropic/claude-*": "f400000"
   handoffSaveToDisk: true
   experimentalContextManagement: true
+spotlight:
+  experiment:
+    enabled: true
+    holdout: 0
+    scoreFree: 0
 dev:
   autoqa: false
   autoqaConsent: denied
@@ -133,8 +136,6 @@ task:
   showResolvedModelBadge: true
   enableLsp: true
   maxEffort: xhigh
-  # Plan with the task model, then hand implementation to the smol role.
-  prewalk: true
   # Let the judge model split each new top-level prompt into concurrently runnable parts.
   autoParallel: "on"
 
@@ -185,7 +186,6 @@ providers:
     dumpRefusals: true
 
 # Load marketplace skills explicitly through the wgit codspeed-marketplace skill.
-enabledProviders: []
 disabledProviders:
   - paths:
       - ~/Documents/work/wgit
