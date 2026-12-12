@@ -28,12 +28,12 @@
 in
   stdenv.mkDerivation rec {
     pname = "tern";
-    version = "0.9.43";
+    version = "0.9.45";
 
     src = requireFile {
       name = "Tern-${version}-linux-x86_64.tar.gz";
       url = "https://build.stencil.so/tern";
-      hash = "sha256-EyGp+GJdxob/2H1Up3GS/t3/dB3o4RBk/XMmlnLKXjs=";
+      hash = "sha256-GaJKn+kP/+eYnsnfxWtszGuvYPDqbv1/fkHw5ASsMwM=";
     };
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper];
