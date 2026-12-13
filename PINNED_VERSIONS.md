@@ -26,7 +26,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | linear-cli | `3.1.0` (updated 2026-11-25) |
 | lmstudio | `0.4.24-1` |
 | mcporter | `0.17.1` (updated 2026-11-25) |
-| oh-my-pi | `19.5.1` (updated 2026-12-11) |
+| oh-my-pi | `19.6.0` (updated 2026-12-14) |
 | openclaw desktop | `2026.9.5` (`pkgs/openclaw.nix`) |
 | paper-mono | `1.000` |
 | plannotator | `0.29.4` (updated 2026-11-25) |
@@ -34,7 +34,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | solidtime desktop | `0.3.2` (`pkgs/solidtime.nix`) |
 | soulsync | `3.6.9` (updated 2026-11-25) |
 | terminal-browser | `0.16.3` (updated 2026-11-25) |
-| tern | `0.9.41` (updated 2026-12-01) |
+| tern | `0.9.54` (updated 2026-12-14) |
 | vmprotect | `demo` (no numeric release identified) |
 
 ## IDA packages and plugins
