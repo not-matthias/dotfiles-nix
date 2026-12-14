@@ -1,15 +1,16 @@
 ---
-description: Do not introduce #[serde(flatten)] in Rust; it buffers every field through serde's private Content type
+description: Hint when introducing #[serde(flatten)] in Rust; it buffers every field through serde's private Content type
 condition: '#\[serde\([^\]]*\bflatten\b'
 scope:
   - 'tool:edit(*.rs)'
   - 'tool:write(*.rs)'
-interruptMode: always
+interruptMode: never
 ---
 
-Do not add `#[serde(flatten)]`. Deserializing a flattened struct or enum cannot
-stream: serde first collects every remaining key and value into its internal
-`Content` buffer and only then hands that buffer to the inner type. As a result:
+Prefer to avoid `#[serde(flatten)]` on hot decode paths. Deserializing a
+flattened struct or enum cannot stream: serde first collects every remaining
+key and value into its internal `Content` buffer and only then hands that
+buffer to the inner type. As a result:
 
 - Every field allocates, including fields the caller skips or ignores. A hot
   decode loop measured 3–35 allocations per event, where a plain struct needed 0.
@@ -33,5 +34,6 @@ Alternatives:
   that lists just those fields. Unknown fields are skipped with `IgnoredAny`,
   which does not allocate.
 
-If flatten is truly needed (cold config parsing, existing wire compatibility),
-say why in a comment next to the attribute.
+Flatten is fine where the cost does not matter (cold config parsing) or the
+wire format requires it (existing wire compatibility); say why in a comment
+next to the attribute.
