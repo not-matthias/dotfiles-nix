@@ -861,11 +861,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793832345,
-        "narHash": "sha256-4rctc+5JOOVCzTyNtYnI9Mehl3tdK5r2aE2akve/+m4=",
+        "lastModified": 1797089076,
+        "narHash": "sha256-JIGNY+x6I4ulyJgDscQ4cliaQ9kXNSwxhm/kLCkrr2g=",
         "ref": "refs/heads/main",
-        "rev": "9c29dc845a74e1bd1233146578f1fcb340096695",
-        "revCount": 85,
+        "rev": "0c28be29a257ebd56719877f614029ade83dad11",
+        "revCount": 88,
         "type": "git",
         "url": "https://github.com/not-matthias/language-study.git"
       },
