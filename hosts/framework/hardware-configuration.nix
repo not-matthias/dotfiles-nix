@@ -42,6 +42,10 @@
   # never initializes ("No default controller available").
   boot.kernelParams = ["btusb.enable_autosuspend=0"];
 
+  # nixos-hardware disables panel self-refresh by default because of hangs on
+  # older kernels. Re-enable it for idle display power savings.
+  hardware.amdgpu.dcDebugMask.disablePsr = false;
+
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/e33d79b0-4de1-47d3-a3fe-ab53c3f7f390";
     fsType = "ext4";
