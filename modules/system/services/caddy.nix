@@ -8,7 +8,6 @@
   options.services.caddy.virtualHosts = lib.mkOption {
     type = lib.types.attrsOf (lib.types.submodule {
       config.extraConfig = lib.mkBefore ''
-        # Local hostname overrides reach Caddy over loopback, not Tailscale.
         @notLocalOrTailnet {
           not remote_ip 127.0.0.1 ::1
           not remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48

@@ -128,8 +128,6 @@
       };
     }
     (lib.mkIf config.home-manager.users.${user}.services.taskwarrior-web.enable {
-      networking.hosts."127.0.0.1" = ["todo.${domain}"];
-
       services.caddy.virtualHosts."todo.${domain}".extraConfig = ''
         encode zstd gzip
         reverse_proxy http://127.0.0.1:${toString config.home-manager.users.${user}.services.taskwarrior-web.port}

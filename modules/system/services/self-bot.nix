@@ -20,8 +20,6 @@ in {
   options.services.self-bot.enable = lib.mkEnableOption "Self Bot Taskwarrior-to-PR controller";
 
   config = lib.mkIf config.services.self-bot.enable {
-    networking.hosts."127.0.0.1" = ["self-bot.${domain}"];
-
     systemd.services.self-bot = {
       description = "Self Bot Taskwarrior-to-PR controller";
       wantedBy = ["multi-user.target"];

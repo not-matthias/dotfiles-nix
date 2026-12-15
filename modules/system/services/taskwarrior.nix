@@ -28,7 +28,6 @@ in {
       };
 
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [443];
-      networking.hosts."127.0.0.1" = ["todo-sync.${domain}"];
 
       services.caddy.virtualHosts."todo-sync.${domain}".extraConfig = ''
         encode zstd gzip
