@@ -82,7 +82,7 @@
       nixvim.enable = true;
       vscode.enable = true;
       binary-ninja = {
-        enable = true;
+        enable = false; # TODO: re-enable once the binaryninja 6.0.10601 zip is in the store
         extensions = [
           pkgs.binja-wasm
           pkgs.binja-headless
