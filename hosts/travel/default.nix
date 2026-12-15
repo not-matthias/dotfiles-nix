@@ -30,7 +30,7 @@
       unstable.qwen-code
       unstable.github-copilot-cli
       unstable.amp-cli
-      binary-ninja
+      # binary-ninja
       vmprotect
       unstable.ida-free
 

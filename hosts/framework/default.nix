@@ -103,7 +103,7 @@ in {
         };
       };
       binary-ninja = {
-        enable = true;
+        enable = false;
         extensions = [
           pkgs.binja-wasm
           pkgs.binja-headless
