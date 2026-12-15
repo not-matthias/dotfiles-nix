@@ -39,7 +39,11 @@ with lib; let
   # skills.customDirectories is derived from config.home.homeDirectory, so it
   # is merged into the hand-written config instead of being duplicated there.
   derivedConfig = pkgs.writeText "omp-config-derived.yml" (builtins.toJSON (recursiveUpdate {
-      skills.customDirectories = ["${config.home.homeDirectory}/.omp/agent/skills"];
+      skills.customDirectories = [
+        "${config.home.homeDirectory}/.omp/agent/skills"
+        # CodSpeed skills (codspeed-notes, codspeed-wiki, ...) from the wgit dev-shell repo.
+        "${config.home.homeDirectory}/Documents/work/wgit/skills"
+      ];
     }
     cfg.settings));
   ompConfig = pkgs.runCommand "omp-config.yml" {nativeBuildInputs = [pkgs.yq-go];} ''
