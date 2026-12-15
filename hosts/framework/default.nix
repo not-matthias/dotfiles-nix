@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   unstable,
   user,
@@ -289,6 +290,16 @@ in {
     systembus-notify.enable = lib.mkForce true;
     timeguard.enable = true;
     mullvad-vpn.enable = true;
+
+    # audioEnhancement gives its convolver sink the same priority.session (1009) as the
+    # raw speaker sink it hides. WirePlumber breaks that tie in favour of the raw sink,
+    # which clients cannot see, so no default output is available. Rank the raw sink lower.
+    pipewire.wireplumber.extraConfig."20-framework-speaker-priority"."monitor.alsa.rules" = [
+      {
+        matches = [{"node.name" = config.hardware.framework.laptop13.audioEnhancement.rawDeviceName;}];
+        actions."update-props"."priority.session" = 1000;
+      }
+    ];
   };
 
   hardware = {
