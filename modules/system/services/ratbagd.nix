@@ -14,6 +14,8 @@
         rev = "8235b5bb6032dea15901ab58a8218956f4494d08";
         hash = "sha256-0uRBbVI5GrXyUUvDlpa2w5djyRWMbl6rzpdOWR2TkPg=";
       };
+      # The pinned source already contains nixpkgs' only patch (upstream 1f4efda).
+      patches = [];
     });
 
     # Piper 0.8 lacks the G502 X PLUS diagram and wireless button mappings.
