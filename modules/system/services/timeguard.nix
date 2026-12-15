@@ -3,30 +3,32 @@
   lib,
   flakes,
   ...
-}: {
+}: let
+  cfg = config.services.timeguard;
+in {
   imports = [flakes.timeguard.nixosModules.default];
 
-  environment = lib.mkIf config.services.timeguard.enable {
-    systemPackages = [config.services.timeguard.package];
-  };
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages = [cfg.package];
 
-  age.secrets.timeguard-rules = {
-    file = ../../../secrets/timeguard-rules.age;
-    owner = "root";
-    group = "timeguard-proxy";
-    mode = "0440";
-  };
+    age.secrets.timeguard-rules = {
+      file = ../../../secrets/timeguard-rules.age;
+      owner = "root";
+      group = "timeguard-proxy";
+      mode = "0440";
+    };
 
-  services.timeguard.rulesFile = config.age.secrets.timeguard-rules.path;
+    services.timeguard.rulesFile = config.age.secrets.timeguard-rules.path;
 
-  systemd = lib.mkIf config.services.timeguard.enable {
-    services.timeguard.unitConfig.RefuseManualStop = true;
-    targets.timeguard-guard = {
-      description = "Keep Timeguard running";
-      wantedBy = ["multi-user.target"];
-      unitConfig = {
-        Upholds = "timeguard.service";
-        RefuseManualStop = true;
+    systemd = {
+      services.timeguard.unitConfig.RefuseManualStop = true;
+      targets.timeguard-guard = {
+        description = "Keep Timeguard running";
+        wantedBy = ["multi-user.target"];
+        unitConfig = {
+          Upholds = "timeguard.service";
+          RefuseManualStop = true;
+        };
       };
     };
   };
