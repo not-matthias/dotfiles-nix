@@ -222,8 +222,8 @@ in {
 
   services = {
     ratbagd.enable = true;
-    kokoro.enable = true;
-    multi-scrobbler.enable = true;
+    kokoro.enable = false;
+    multi-scrobbler.enable = false;
     restic = {
       enable = true;
       paths = [
@@ -280,7 +280,7 @@ in {
         LogLevel = "info";
       };
     };
-    octo-fiesta.enable = true;
+    octo-fiesta.enable = false;
     stump = {
       enable = false;
       booksDir = "/home/${user}/Documents/personal/books";
