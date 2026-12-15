@@ -13,7 +13,12 @@
     kernelParams = ["mitigations=off"];
 
     tmp.cleanOnBoot = lib.mkDefault true;
+    # tmpfs files survive OOM kills, so leftover scratch dirs can exhaust RAM.
+    devShmSize = lib.mkDefault "20%";
   };
+
+  # Remove /dev/shm entries untouched for a day.
+  systemd.tmpfiles.rules = ["e /dev/shm - - - 1d"];
   # Shared compressed-swap policy; hosts can override compression and capacity.
   zramSwap = {
     enable = true;
