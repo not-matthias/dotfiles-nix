@@ -1,0 +1,7 @@
+schema = 1
+id = "links"
+name = "Issue Links"
+version = "0.1.0"
+description = "Opens Linear issues (COD-<num>) and GitHub pull requests (#<num>) found in the selection or the focused pane."
+icon = "link"
+window = "window.luau"

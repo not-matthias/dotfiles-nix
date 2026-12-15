@@ -90,6 +90,7 @@ in {
         "ctrl+b>minus" = "split_down";
         "ctrl+b>n" = "next_tab";
         "ctrl+b>p" = "previous_tab";
+        "ctrl+b>u" = "plugin.links.open";
         "ctrl+b>shift+1" = "plugin.multiplexer.agent_1";
         "ctrl+b>shift+2" = "plugin.multiplexer.agent_2";
         "ctrl+b>shift+3" = "plugin.multiplexer.agent_3";
@@ -121,6 +122,10 @@ in {
 
     home.activation.ternMultiplexer = lib.hm.dag.entryAfter ["writeBoundary"] ''
       $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${../../../pkgs/tern-plugins/multiplexer}
+    '';
+
+    home.activation.ternLinks = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${../../../pkgs/tern-plugins/links}
     '';
 
     home.activation.ternSpaces = lib.hm.dag.entryAfter ["writeBoundary"] ''
