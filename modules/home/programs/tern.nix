@@ -1,5 +1,7 @@
 {
   config,
+  domain,
+  flakes,
   lib,
   pkgs,
   ...
@@ -130,6 +132,18 @@ in {
 
     home.activation.ternSpaces = lib.hm.dag.entryAfter ["writeBoundary"] ''
       $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${spaces}
+    '';
+
+    home.activation.ternTaskwarrior = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${flakes.taskwarrior-web}/tern
+    '';
+
+    # The Tasks block reads the server URL from the session daemon's environment. Tern writes
+    # tern-remote.service itself, so only a drop-in can add to it. The tailnet name works on every
+    # host and matches the server's ORIGIN, which its write check compares against.
+    xdg.configFile."systemd/user/tern-remote.service.d/taskwarrior-web.conf".text = ''
+      [Service]
+      Environment=TASKWARRIOR_WEB_URL=https://todo.${domain}
     '';
 
     home.activation.ternSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
