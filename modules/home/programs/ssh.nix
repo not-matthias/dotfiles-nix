@@ -18,6 +18,14 @@
       IdentityFile = "~/.ssh/id_ed25519";
       IdentitiesOnly = true;
     };
+    # CodSpeed macro runners. AddKeysToAgent must stay off: adding this key
+    # to the agent hangs ssh right after "Server accepts key".
+    settings."84.32.176.*" = {
+      User = "root";
+      IdentityFile = "~/.ssh/codspeed-runners";
+      IdentitiesOnly = true;
+      AddKeysToAgent = "no";
+    };
     extraConfig = ''
       StrictHostKeyChecking accept-new
     '';
