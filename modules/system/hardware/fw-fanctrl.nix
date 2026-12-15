@@ -53,6 +53,10 @@ in {
     # overrideAttrs keeps `.override`, which the upstream module uses to inject framework-tool.
     hardware.fw-fanctrl.package = lib.mkDefault (pkgs.fw-fanctrl.overrideAttrs (old: {
       makeWrapperArgs = (old.makeWrapperArgs or []) ++ ["--unset" "PYTHONPATH"];
+      # A client that disconnects mid-reply (e.g. the bar's poller being killed)
+      # otherwise kills the daemon's command socket thread until restart.
+      # https://github.com/TamtamHero/fw-fanctrl/issues/200
+      patches = (old.patches or []) ++ [./fw-fanctrl-socket-broken-pipe.patch];
     }));
 
     # Upstream only ships lazy/medium/agile/...; these are repo-local, so hosts
