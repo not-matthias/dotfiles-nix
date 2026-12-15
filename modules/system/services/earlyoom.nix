@@ -7,6 +7,8 @@
     # Match /proc/PID/comm, including Nix-wrapped and truncated QEMU names.
     extraArgs = [
       "--sort-by-rss"
+      "--prefer"
+      "^(rustc|cargo)$"
       "--ignore"
       "^(niri|helium|[.]?qemu-system-.*)$"
     ];
