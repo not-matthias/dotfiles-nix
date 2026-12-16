@@ -98,6 +98,14 @@ in {
         action_type = "open_browser"
         browser = "Google Chrome Work"
         enabled = true
+
+        [[rule]]
+        name = "AWS SSO"
+        condition_type = "regexp"
+        value = "(?i)^(?:[^/]+\\.)?(?:signin\\.aws|awsapps\\.com)(?:[/:?#]|$)"
+        action_type = "open_browser"
+        browser = "Google Chrome Work"
+        enabled = true
         [[rule]]
         name = "Default"
         action_type = "open_browser"
