@@ -140,7 +140,6 @@ On first activation, log out and back in to stop the old Niri-launched Dunst pro
 - The Google fonts overlay uses a `master` archive with a fixed content hash in `hosts/default.nix`.
 - Hushmic's DPDFNet model downloads use Hugging Face `main` URLs with fixed content hashes.
 - `permittedInsecurePackages` entries for Electron and pnpm allow versions; they do not select or pin packages.
-- OpenCode auth plugins use `opencode-antigravity-auth@latest` and `opencode-gemini-auth@latest` in `modules/home/programs/cli-agents/opencode/default.nix`.
 - Helix inputs `vimhx`, `wakatimehx`, `foresthx`, `notifyhx`, and `glyphhx` use default branches in `flake.nix`; their resolved commits are in `flake.lock`.
 
 ## Additional package source commit pins

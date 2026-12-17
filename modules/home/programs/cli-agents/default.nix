@@ -17,7 +17,6 @@ in {
     ./claude/default.nix
     ./codex/default.nix
     ./hermes/default.nix
-    ./opencode/default.nix
     ./amp/default.nix
     ./oh-my-pi/default.nix
   ];

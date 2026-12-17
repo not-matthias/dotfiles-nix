@@ -68,7 +68,6 @@
       nixvim.enable = true;
       cli-agents = {
         claude.enable = true;
-        opencode.enable = true;
         amp.enable = true;
       };
       btop.enable = true;
