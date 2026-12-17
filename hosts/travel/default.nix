@@ -37,7 +37,7 @@
       # Install desktop apps rather than websites
       # discord
       feishin
-      handy
+      unstable.handy
       gh
 
       protonmail-bridge-gui

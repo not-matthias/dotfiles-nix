@@ -104,9 +104,6 @@
       oh-my-pi = super.callPackage ../../pkgs/oh-my-pi.nix {};
     })
     (_self: super: {
-      handy = super.callPackage ../../pkgs/handy.nix {};
-    })
-    (_self: super: {
       hushmic = super.callPackage ../../pkgs/hushmic.nix {};
     })
     (_self: super: {

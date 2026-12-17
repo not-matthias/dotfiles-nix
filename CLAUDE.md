@@ -110,7 +110,7 @@ in stdenv.mkDerivation rec {
 ```
 
 **Common package patterns:**
-- **AppImage**: Use `appimageTools.wrapType2` (see `handy.nix`)
+- **AppImage**: Use `appimageTools.wrapType2` (see `lmstudio.nix`)
 - **Tarball**: Use `stdenv.mkDerivation` with `fetchurl` (see `solidtime.nix`)
 - **GitHub source**: Use `fetchFromGitHub` with npm/build tools (see `feishin.nix`)
 

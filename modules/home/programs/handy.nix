@@ -3,6 +3,7 @@
   lib,
   options,
   pkgs,
+  unstable,
   ...
 }: let
   cfg = config.programs.handy;
@@ -23,7 +24,7 @@ in {
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
       home.packages = [
-        pkgs.handy
+        unstable.handy
         pkgs.wtype # Required for text input on Wayland
       ];
 
