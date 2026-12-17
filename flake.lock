@@ -1760,11 +1760,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792243806,
-        "narHash": "sha256-qqUZ25WYh8J9Q7kyGuQ+T5hjaTsXtCLWSSYeyieS+Ew=",
+        "lastModified": 1797353320,
+        "narHash": "sha256-e5fAJEO4sJWITUe1XkSQ7U3bb49XFvlLRoP0t8xWdWM=",
         "ref": "refs/heads/main",
-        "rev": "5bdabc8bc22bc417406988b8f69d9e5029c566f1",
-        "revCount": 39,
+        "rev": "3f6d8b40dc8c6a32d7c4fd01cc2c12dc3e51acfc",
+        "revCount": 40,
         "type": "git",
         "url": "ssh://git@github.com/not-matthias/timeguard.git"
       },
