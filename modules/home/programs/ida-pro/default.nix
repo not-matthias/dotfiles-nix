@@ -20,6 +20,7 @@ in {
 
     programs.cli-agents.programSkills = {
       "ida-domain-api" = ./skills/ida-domain-api;
+      "ida-nexus" = ./skills/ida-nexus;
       "ida-plugin-development" = ./skills/ida-plugin-development;
       "package-ida-plugin" = ./skills/package-ida-plugin;
     };
