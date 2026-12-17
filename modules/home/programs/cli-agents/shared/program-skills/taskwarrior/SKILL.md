@@ -1,6 +1,6 @@
 ---
 name: taskwarrior
-description: "Use when creating, organizing, updating, or reviewing Taskwarrior tasks and projects. Covers project confirmation, concise titles, detailed annotations, and dependencies."
+description: "Use when creating, organizing, updating, reviewing, or implementing Taskwarrior tasks and projects. Covers project confirmation, concise titles, detailed annotations, dependencies, and picking work to implement."
 ---
 
 # Taskwarrior
@@ -31,6 +31,14 @@ description: "Use when creating, organizing, updating, or reviewing Taskwarrior 
 6. Report the project and created task IDs concisely. Recording a task does not authorize executing its underlying work.
 
 Do not directly edit the Taskwarrior database. Do not mark tasks done, delete tasks, or synchronize to a remote service unless requested. If a command fails partway through, inspect saved state and resume without duplicating successful additions.
+
+## Implement tasks
+
+- Export the requested project's tasks with `task rc.context= project:<project> status:pending export`; read annotations and dependencies before selecting work.
+- Skip Triage and Backlog unless explicitly requested. In the Taskwarrior Web workflow, untagged, unstarted pending tasks are Triage; `backlog` marks Backlog. Do not treat every pending task as Todo.
+- Leave skipped tasks unchanged. Respect dependency blockers and the user's explicit exclusions.
+- Implement the stated outcome, not extra ideas. Ask when requirements are unclear; do not expand scope from a vague title.
+- Exercise the changed behavior and report verification. Mark tasks done only when the user authorizes it.
 
 ## Repository integration
 
