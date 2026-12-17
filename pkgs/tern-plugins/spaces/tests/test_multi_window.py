@@ -7,7 +7,9 @@ machines and spaces of whichever window was used last, and must work there.
 import json
 import time
 
-from harness import PLUGIN_ID
+import pytest
+
+from harness import LINK_TIMEOUT, PLUGIN_ID
 from test_robustness import shown_sidebar, space_button
 
 IDLE_SECONDS = 5
@@ -48,6 +50,27 @@ def shows_own_machines(machine):
 def shown_record(machine):
     """Who drew the sidebar on screen; windows on one tab agree once they have caught up."""
     return machine.panel_records().get(shown_sidebar(machine))
+
+
+def shown_tab(machine):
+    """What the tab on screen holds: its sidebar, and every other pane by kind."""
+    state = machine.snapshot()
+    tab = next(p.get("tab") for p in state["panes"] if p["pane"] == state["focused"])
+    sidebars = {p["pane"] for p in state["panels"] if p["owner"] == PLUGIN_ID}
+    return sorted(
+        "sidebar" if pane["pane"] in sidebars else pane["kind"]
+        for pane in state["panes"]
+        if pane.get("tab") == tab
+    )
+
+
+def link(machine):
+    """How the attached machine sees its connection to the serving one."""
+    return next(
+        host["state"]
+        for host in machine.snapshot()["hosts"]
+        if host["kind"] == "remote"
+    )
 
 
 def open_space(machine, name):
@@ -175,6 +198,30 @@ def test_windows_on_different_tabs_keep_their_own_sidebars(machines):
     open_space(desk, "desk-one")
     assert shows_own_machines(desk)
     assert shows_own_machines(laptop)
+
+
+@pytest.mark.parametrize("noticed", [True, False], ids=["noticed", "unnoticed"])
+def test_sidebar_lost_on_a_dead_link_comes_back_alone(machines, noticed):
+    """`noticed`: whether Tern had reported the link as down when the sidebar went away."""
+    desk, laptop = machines
+    share_a_tab(desk, laptop)
+    sidebar = laptop.until(lambda: shown_sidebar(laptop))
+    assert shown_tab(laptop) == ["sidebar", "terminal"]
+    with desk.unreachable():
+        if noticed:
+            laptop.until(lambda: link(laptop) != "connected")
+        laptop.lua(f"cx.layout:close({sidebar})")
+        # Until the session ends: what the dead link never delivered is lost with it.
+        laptop.until(lambda: link(laptop) == "reconnecting", timeout=LINK_TIMEOUT)
+        if noticed:
+            assert shown_tab(laptop) == ["terminal"]
+    laptop.until(lambda: link(laptop) == "connected", timeout=LINK_TIMEOUT)
+    for machine in machines:
+        machine.until(lambda shown=machine: shown_tab(shown) == ["sidebar", "terminal"])
+    deadline = time.monotonic() + IDLE_SECONDS
+    while time.monotonic() < deadline:
+        for machine in machines:
+            assert shown_tab(machine) == ["sidebar", "terminal"]
 
 
 def test_name_typed_on_one_machine_survives_cd_on_the_other(machines):

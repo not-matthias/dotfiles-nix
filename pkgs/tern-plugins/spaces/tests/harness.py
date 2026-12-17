@@ -336,25 +336,33 @@ class Tern:
             check=True,
             timeout=TIMEOUT,
         )
-        self.processes.append(
-            self.spawn(
-                "remote",
-                "serve",
-                "--user",
-                "--listen",
-                f"127.0.0.1:{port}",
-                "--state-dir",
-                state_dir,
-                "--authorized-keys",
-                str(self.root / "authorized_keys"),
-                "--relay",
-                "none",
-            )
+        self.server = self.spawn(
+            "remote",
+            "serve",
+            "--user",
+            "--listen",
+            f"127.0.0.1:{port}",
+            "--state-dir",
+            state_dir,
+            "--authorized-keys",
+            str(self.root / "authorized_keys"),
+            "--relay",
+            "none",
         )
+        self.processes.append(self.server)
         return {
             "address": f"127.0.0.1:{port}",
             "fingerprint": json.loads(host_key.stdout)["fingerprint"],
         }
+
+    @contextmanager
+    def unreachable(self):
+        """Freezes the served daemon's link, as a lost network does for the machines attached."""
+        os.killpg(self.server.pid, signal.SIGSTOP)
+        try:
+            yield
+        finally:
+            os.killpg(self.server.pid, signal.SIGCONT)
 
     def use_fresh_identity(self, server):
         """Gives this machine a throwaway home and login key the server accepts."""

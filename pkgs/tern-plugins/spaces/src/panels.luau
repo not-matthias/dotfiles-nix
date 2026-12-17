@@ -43,6 +43,10 @@ local used = true
 local drawn: { [number]: Drawn } = {}
 -- tab -> the panel opened there that the pane list does not show yet.
 local opening = {}
+-- Panes opened here that did not become canvases in time: blank ones a dying link took before
+-- Tern reported it. A slow link may still deliver the canvas, so each is closed only once its
+-- tab has a panel.
+local stray: { [number]: boolean } = {}
 -- One reopen per tab per width until one fits; a layout that clamps the ratio would otherwise loop.
 local reopened = {}
 -- tab -> the pane the panel was last moved beside; one move per target, so a layout that keeps
@@ -216,6 +220,12 @@ local function fitWidth(cx: WindowCx, tab: number, pane: number): boolean
   return false
 end
 
+-- A pane opened on a host whose link is down never becomes a canvas, so every retry would add
+-- another blank pane. The tabs on screen belong to the shown session's host.
+local function linkDown(cx: WindowCx): boolean
+  return cx.hosts:current().state ~= "connected"
+end
+
 local function panelIn(cx: WindowCx, tab: number): boolean
   for pane in canvases(cx) do
     if cx.session:tab_of(pane) == tab then
@@ -291,6 +301,10 @@ local module = {}
 -- Draws the shown tab first and stops early: each callback has a 50 ms budget.
 function module.flush(cx: WindowCx)
   scheduled = false
+  if linkDown(cx) then
+    queue = {}
+    return
+  end
   local started = tern.now()
   local focused = cx.session:focused()
   local visible = if focused then cx.session:tab_of(focused) else nil
@@ -367,6 +381,10 @@ function module.hide(cx: WindowCx)
 end
 
 function module.sync(cx: WindowCx, state, contentFor: (session: number) -> Content)
+  if linkDown(cx) then
+    queue = {}
+    return
+  end
   local self = identity(cx)
   -- Another window may have saved a drag since.
   sharedWidth = tern.kv.get(WIDTH_KEY) or DEFAULT_WIDTH
@@ -425,7 +443,18 @@ function module.sync(cx: WindowCx, state, contentFor: (session: number) -> Conte
       opening[tab] = nil
       if row and owned[entry.pane] and byTab[row.tab] ~= entry.pane then
         cx.layout:close(entry.pane)
+      elseif row and not owned[entry.pane] then
+        stray[entry.pane] = true
       end
+    end
+  end
+  for pane in stray do
+    local row = rows[pane]
+    if not row or owned[pane] then
+      stray[pane] = nil
+    elseif byTab[row.tab] then
+      cx.layout:close(pane)
+      stray[pane] = nil
     end
   end
   panelByTab = byTab
