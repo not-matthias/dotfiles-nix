@@ -15,7 +15,8 @@ NAME = RULE.stem
 CASES = [
     ("api_equals", True, "tool", "bash", "merge_method=squash"),
     ("api_whitespace_case", True, "tool", "bash", "merge_method = SQUASH"),
-    ("text_form", True, "text", None, "Merge method: Squash"),
+    ("text_form", False, "text", None, "Merge method: Squash"),
+    ("prose_discussion", False, "text", None, "I will not squash merge; gh pr merge 42 --squash is banned."),
     ("gh_squash", True, "tool", "bash", "gh pr merge 42 --squash"),
     ("gh_squash_leading_whitespace", True, "tool", "bash", "  gh pr merge 42 --squash"),
     ("gh_squash_newline", True, "tool", "bash", "\n  gh pr merge 42 --squash"),

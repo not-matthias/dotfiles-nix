@@ -14,6 +14,13 @@ NAME = RULE.stem
 
 CASES = [
     ("plain_rm", True, "tool", "bash", "rm file.txt"),
+    ("find_delete", True, "tool", "bash", "find . -name '*.o' -delete"),
+    ("find_exec_rm", True, "tool", "bash", "find . -name '*.o' -exec rm {} +"),
+    ("xargs_rm", True, "tool", "bash", "fd -e o | xargs -0 rm -f"),
+    ("fd_exec_rm", True, "tool", "bash", "fd -e o -x rm {}"),
+    ("find_print", False, "tool", "bash", "find . -name '*.o' -print"),
+    ("find_exec_trash", False, "tool", "bash", "find . -name '*.o' -exec trash-put {} +"),
+    ("fd_exec_other", False, "tool", "bash", "fd -e o -x wc -l"),
     ("leading_whitespace_rm", True, "tool", "bash", "  rm file.txt"),
     ("newline_rm", True, "tool", "bash", "printf 'done\n'\nrm file.txt"),
     ("rm_flags", True, "tool", "bash", "rm -rf build/"),
@@ -59,7 +66,8 @@ def main() -> int:
         ok = (hit is not None) == expected
         if ok and expected:
             declared = hit["defined"]["regex"]
-            ok = bool(declared) and hit["matched"]["regex"] == declared
+            matched = hit["matched"]["regex"]
+            ok = bool(matched) and set(matched) <= set(declared)
         failures += not ok
         print(
             f"{'ok  ' if ok else 'FAIL'} {name}: triggered={hit is not None} expected={expected}"

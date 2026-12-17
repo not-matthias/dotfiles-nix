@@ -13,7 +13,7 @@ transcript and is sent to the model provider, so a database URL or API key read
 this way counts as leaked and has to be rotated.
 
 Use `env-redact <file>` instead. It keeps keys, comments and quoting, masks the
-values, and shows only the first few characters (`-n 0` hides them entirely) —
+values, and shows only the first few characters (`-n 0` hides them entirely):
 enough to tell which database or account a file points at.
 
 If a real value is genuinely required, ask the user for it. Never echo a secret

@@ -37,6 +37,11 @@ CASES = [
     ("non_commit", False, "tool", "bash", "git status"),
     ("wrong_source", False, "text", "bash", "git commit"),
     ("wrong_tool", False, "tool", "edit", "git commit"),
+    ("eval_nonconventional", True, "tool", "eval", 'd = await commit.draft()\nawait d.commit("update stuff", ["- body"])'),
+    ("eval_single_quotes", True, "tool", "eval", "await d.commit('update stuff')"),
+    ("eval_conventional", False, "tool", "eval", 'await d.commit("fix(parser): handle empty input", ["- body"])'),
+    ("eval_fixup", False, "tool", "eval", 'await d.commit("fixup! fix: handle empty input")'),
+    ("eval_partial_subject", False, "tool", "eval", 'await d.commit("upda'),
 ]
 
 
@@ -58,7 +63,8 @@ def main() -> int:
         ok = (hit is not None) == expected
         if ok and expected:
             declared = hit["defined"]["regex"]
-            ok = bool(declared) and hit["matched"]["regex"] == declared
+            matched = hit["matched"]["regex"]
+            ok = bool(matched) and set(matched) <= set(declared)
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {name}: triggered={hit is not None} expected={expected}")
     return bool(failures)

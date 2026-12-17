@@ -10,7 +10,7 @@ interruptMode: always
 
 Do not substitute a secret into a command line, as in
 `psql "$(op read 'op://vault/item/field')"`. The shell expands it before the
-command runs, and the expanded form is what gets recorded — so the credential
+command runs, and the expanded form is what gets recorded, so the credential
 ends up in the transcript and in process arguments, and has to be rotated.
 
 Use `op run` instead, which passes the secret through the environment:
@@ -25,4 +25,4 @@ file the command reads itself, never in an expanded argument or on stdout. A
 bare `op read` prints the secret into the transcript; redirect it to a file
 (`op read 'op://…' > .env`) when a file is what you actually need. If you only
 need to know which account or database a reference points at, read the `op://`
-reference or run `env-redact` — do not resolve the value.
+reference or run `env-redact`; do not resolve the value.

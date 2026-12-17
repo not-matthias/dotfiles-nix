@@ -1,5 +1,4 @@
 ---
-name: never-agent-browser-cli
 description: "Never invoke the agent-browser CLI; use the built-in browser tool for UI verification"
 condition: '(?:^|[;&|()\n])\s*(?:npx\s+)?agent-browser(?=$|[\s;&|()<>])'
 scope:

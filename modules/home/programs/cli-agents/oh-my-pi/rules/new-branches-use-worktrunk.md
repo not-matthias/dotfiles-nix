@@ -1,5 +1,4 @@
 ---
-name: new-branches-use-worktrunk
 description: "Create branches with Worktrunk in a separate worktree; preserve the original checkout."
 condition: >-
   (?:^|[;&|()\n])\s*git(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|[^\s;&|()<>]+)|-[pP]|--[A-Za-z][A-Za-z0-9-]*(?:=[^\s;&|()<>]+)?))*\s+(?:(?:switch(?:\s+(?:-[a-zA-Z]|--[a-z][a-z-]*(?:=[^\s;&|()<>]+)?))*\s+(?:-[cC][^\s;&|()<>]*|--(?:create|force-create|orphan)(?:=[^\s;&|()<>]+)?)|checkout(?:\s+(?:-[a-zA-Z]|--[a-z][a-z-]*(?:=[^\s;&|()<>]+)?))*\s+(?:-[bB][^\s;&|()<>]*|--orphan(?:=[^\s;&|()<>]+)?)|worktree\s+add))(?=$|[\s;&|()<>])

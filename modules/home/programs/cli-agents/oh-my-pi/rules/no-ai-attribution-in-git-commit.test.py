@@ -97,6 +97,8 @@ CASES = [
     ),
     ("wrong_tool", False, "tool", "read", "Co-Authored-By: Claude"),
     ("wrong_source", False, "thinking", None, "Co-Authored-By: Claude"),
+    ("eval_commit", True, "tool", "eval", 'await d.commit("fix: x", ["- body", "", "Co-Authored-By: Claude"])'),
+    ("eval_clean_commit", False, "tool", "eval", 'await d.commit("fix: x", ["- body"])'),
 ]
 
 
