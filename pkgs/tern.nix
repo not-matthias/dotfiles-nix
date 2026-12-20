@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  requireFile,
+  fetchurl,
   autoPatchelfHook,
   makeWrapper,
   writeShellScriptBin,
@@ -28,12 +28,13 @@
 in
   stdenv.mkDerivation rec {
     pname = "tern";
-    version = "0.9.61";
+    version = "1.0.0";
+    # Build id from https://build.stencil.so/api/products/tern/versions/<version>/linux-x86_64
+    buildId = "20261220-103148-02e75c1";
 
-    src = requireFile {
-      name = "Tern-${version}-linux-x86_64.tar.gz";
-      url = "https://build.stencil.so/tern";
-      hash = "sha256-1aBlSNBtQVUuE06mns/UOLn4SsMArVJInf+ZjN9xWQ8=";
+    src = fetchurl {
+      url = "https://build.stencil.so/d/tern/${buildId}/Tern-${version}-linux-x86_64.tar.gz";
+      hash = "sha256-2TnacVwsRalZentFTJZXa5iWHPOJ9MnLTRVA/LqrlEM=";
     };
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper];

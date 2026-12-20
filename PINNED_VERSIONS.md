@@ -26,7 +26,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | linear-cli | `3.1.0` (updated 2026-11-25) |
 | lmstudio | `0.4.24-1` |
 | mcporter | `0.17.1` (updated 2026-11-25) |
-| oh-my-pi | `19.8.4` (updated 2026-12-19) |
+| oh-my-pi | `19.8.6` (updated 2026-12-20) |
 | openclaw desktop | `2026.9.5` (`pkgs/openclaw.nix`) |
 | paper-mono | `1.000` |
 | plannotator | `0.29.4` (updated 2026-11-25) |
@@ -34,7 +34,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | solidtime desktop | `0.3.2` (`pkgs/solidtime.nix`) |
 | soulsync | `3.6.9` (updated 2026-11-25) |
 | terminal-browser | `0.16.3` (updated 2026-11-25) |
-| tern | `0.9.61` (updated 2026-12-19) |
+| tern | `1.0.0` (updated 2026-12-20) |
 | vmprotect | `demo` (no numeric release identified) |
 
 ## IDA packages and plugins
@@ -245,7 +245,6 @@ OpenClaw Gateway has upstream release [2026.9.9](https://github.com/openclaw/ope
 - Pi better-messages-cache: upstream archived the repository; latest commit `7798b5f49366` is a deprecation note, not a useful feature upgrade.
 - Msty: derivation label `1.0` does not establish the downloaded binary's version. [Msty Studio 2.9.6](https://msty.ai/resources/changelog/studio/#msty-2.9.6) exists, but updating requires reviewing the product and download transition.
 - VMProtect: `demo` is not a release version. [The download page](https://vmpsoft.com/files) lists `3.10.6`; compare the fetched demo content before claiming an upgrade.
-- Tern: latest version could not be established from the authenticated [build endpoint](https://build.stencil.so/tern).
 - Octo-fiesta: `dev` floats; [release v0.11](https://github.com/V1ck3s/octo-fiesta/releases/tag/v0.11) exists, but switching requires verifying a matching image tag.
 - Disabled Discord overlay: floating URL currently serves `1.0.161`; the existing content hash's release version was not established.
 - Disabled Mutter overlay: newer branch commit `29a72bfb0bdb` exists; review whether the overlay is still needed before changing it.
