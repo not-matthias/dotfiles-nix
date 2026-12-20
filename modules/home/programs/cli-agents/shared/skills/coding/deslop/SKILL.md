@@ -16,6 +16,7 @@ Remove redundant prose and unnecessary code without changing behavior.
 
 - Establish ownership from the request, conversation, and diff. Review only changes attributable to the task, including its committed changes; staged or dirty content is not automatically yours.
 - Load [Code Style](../code-style/SKILL.md) for simplification guidance and mutation boundaries.
+- Run the [Minimal diff](../minimal-diff/SKILL.md) audit script first to list mechanical candidates (unrelated hunks, narration comments, speculative symbols, dead leftovers, low-value tests). Its findings are input to the judgment below, not a substitute for it.
 - Apply local, high-confidence, behavior-preserving improvements unless the user requested review only. Leave uncertain changes unapplied and explain material uncertainty.
 - Do not refactor unrelated surrounding code or add new comments, docstrings, or type annotations.
 
