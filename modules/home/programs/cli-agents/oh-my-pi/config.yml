@@ -117,12 +117,12 @@ dev:
 #   image: openai-codex/gpt-image-1
 
 modelRoles:
-  default: anthropic/claude-opus-5-5:auto
-  tiny: anthropic/claude-sonnet-5-5:auto
+  default: anthropic/claude-opus-5-6:auto
+  tiny: anthropic/claude-sonnet-5-6:auto
   commit: openai-codex/gpt-6-luna
-  task: anthropic/claude-opus-5-5:auto
-  smol: anthropic/claude-sonnet-5-5:auto
-  advisor: anthropic/claude-sonnet-5-5:auto
+  task: anthropic/claude-opus-5-6:auto
+  smol: anthropic/claude-sonnet-5-6:auto
+  advisor: anthropic/claude-sonnet-5-6:auto
   plan: anthropic/claude-fable-5-2:auto
   slow: anthropic/claude-fable-5-2:auto
   # Anthropic has no image model.
@@ -157,17 +157,17 @@ retry:
   waitForUsageReset: true
   fallbackChains:
     openai-codex/gpt-6-luna:
-      - anthropic/claude-sonnet-5-5
+      - anthropic/claude-sonnet-5-6
     openai-codex/gpt-6.2-sol:
       - anthropic/claude-fable-5-2
       - openai-codex/gpt-6.2-astra
-    anthropic/claude-opus-5-5:
+    anthropic/claude-opus-5-6:
       - openai-codex/gpt-6.2-astra
       - anthropic/claude-fable-5-2
     anthropic/claude-fable-5-2:
       - openai-codex/gpt-6.2-astra
-      - anthropic/claude-opus-5-5
-    anthropic/claude-sonnet-5-5:
+      - anthropic/claude-opus-5-6
+    anthropic/claude-sonnet-5-6:
       - openai-codex/gpt-6.2-sol
     image:
       - openai/gpt-image-1
