@@ -11,10 +11,11 @@
       export AI_USAGE_COMMON="${commonLib}"
       export AI_USAGE_RETRY_LIMIT="5"
       ${refreshEnv}
-      exec ${pkgs.bash}/bin/bash ${script}
+      exec ${pkgs.bash}/bin/bash ${script} "$@"
     '';
 in {
   claudeScript = mkUsageScript "quickshell-claude-usage" ./scripts/claude-usage.sh;
-  codexScript = mkUsageScript "quickshell-codex-usage" ./scripts/codex-usage.sh;
+  codexScript = mkUsageScript "quickshell-codex-usage" "${./scripts/window-usage.sh} openai-codex";
+  ompPassScript = mkUsageScript "quickshell-omp-pass-usage" "${./scripts/window-usage.sh} stencil";
   antigravityScript = mkUsageScript "quickshell-antigravity-usage" ./scripts/antigravity-usage.sh;
 }

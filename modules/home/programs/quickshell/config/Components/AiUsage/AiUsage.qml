@@ -45,6 +45,10 @@ PillGroup {
     }
 
     UsageItem {
+        provider: Services.AiUsage.ompPass
+    }
+
+    UsageItem {
         provider: Services.AiUsage.antigravity
     }
 }

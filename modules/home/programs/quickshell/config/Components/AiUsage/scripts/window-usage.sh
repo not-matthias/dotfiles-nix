@@ -1,26 +1,32 @@
 #!/usr/bin/env bash
-# Codex CLI usage — queries usage via `omp usage -p openai-codex --json`
 
 # shellcheck disable=SC1090,SC1091
 source "${AI_USAGE_COMMON:?AI_USAGE_COMMON not set}"
 
+provider=$1
+shift
+case "$provider" in
+  openai-codex) name="Codex CLI"; icon="󰚩"; cache="codex" ;;
+  stencil) name="OMP Pass"; icon="π"; cache="omp-pass" ;;
+  *) exit 1 ;;
+esac
+
 force_refresh=0
-if [ "${1:-}" = "--force-refresh" ]; then
+if [ "${1:-}" = "--restart" ]; then
+  clear_usage_cache "$cache"
+fi
+if [ "${1:-}" = "--force-refresh" ] || [ "${1:-}" = "--restart" ]; then
   force_refresh=1
-  omp usage invalidate -p openai-codex >/dev/null 2>&1 || true
-elif [ "${1:-}" = "--restart" ]; then
-  clear_usage_cache "codex"
-  force_refresh=1
-  omp usage invalidate -p openai-codex >/dev/null 2>&1 || true
+  omp usage invalidate -p "$provider" >/dev/null 2>&1 || true
 fi
 
 fetch_data() {
   local json
-  if ! json=$(omp usage -p openai-codex --json 2>/dev/null); then
+  if ! json=$(omp usage -p "$provider" --json 2>/dev/null); then
     return 1
   fi
   local count
-  count=$(echo "$json" | jq -r '([.reports[]? | select(.provider == "openai-codex")] | length) // 0' 2>/dev/null)
+  count=$(echo "$json" | jq --arg provider "$provider" '[.reports[]? | select(.provider == $provider)] | length')
   if [ -z "$count" ] || [ "$count" -eq 0 ]; then
     return 4
   fi
@@ -29,28 +35,28 @@ fetch_data() {
 }
 
 rate_limited=0
-data=$(get_cached_or_fetch "codex" "${AI_USAGE_REFRESH_SECONDS:-600}" "$force_refresh")
+data=$(get_cached_or_fetch "$cache" "${AI_USAGE_REFRESH_SECONDS:-600}" "$force_refresh")
 rc=$?
 if [ "$rc" -eq 3 ]; then
   rate_limited=1
 elif [ "$rc" -eq 2 ]; then
-  output_error "󰚩" "Rate limited (no cache)"
+  output_error "$icon" "Rate limited (no cache)"
   exit 0
 elif [ "$rc" -eq 4 ]; then
-  output_error "󰚩" "No Codex account found; check omp auth"
+  output_error "$icon" "No $name account found; check omp auth"
   exit 0
 elif [ "$rc" -ne 0 ]; then
-  output_error "󰚩" "Failed to fetch usage"
+  output_error "$icon" "Failed to fetch usage"
   exit 0
 fi
 
 # One "|"-separated line per account: email, then used % and reset for 5h, 7d and Spark.
 # 5h and Spark are empty when the plan has no such limit.
-accounts=$(echo "$data" | jq -r '
+accounts=$(echo "$data" | jq -r --arg provider "$provider" '
   def first_limit(f): [.limits[]? | select(f)][0];
   def optional_used: if .amount.used == null then "" else (.amount.used | round) end;
   def reset: .window.resetsAt // "";
-  .reports[]? | select(.provider == "openai-codex")
+  .reports[]? | select(.provider == $provider)
   | first_limit(.scope.windowId == "5h" and ((.scope.tier // "") != "spark")) as $fh
   | first_limit((.scope.windowId == "7d" or .id == "openai-codex:primary") and ((.scope.tier // "") != "spark")) as $sd
   | first_limit(.scope.tier == "spark" or ((.label // "") | ascii_downcase | contains("spark"))) as $spark
@@ -58,7 +64,7 @@ accounts=$(echo "$data" | jq -r '
   | map(tostring) | join("|")')
 num_accounts=$(grep -c . <<< "$accounts")
 
-header="Codex CLI Usage"
+header="$name Usage"
 indent=""
 if [ "$num_accounts" -gt 1 ]; then
   header="${header} (${num_accounts} accounts)"
@@ -106,5 +112,5 @@ if [ "$rate_limited" -eq 1 ]; then
 fi
 tooltip="${tooltip}${rl_note}"
 
-printf '{"text":"󰚩 %s","tooltip":"%s","class":"%s","percentage":%s}\n' \
-  "$bar_text" "$tooltip" "$cls" "$bar_pct"
+printf '{"text":"%s %s","tooltip":"%s","class":"%s","percentage":%s}\n' \
+  "$icon" "$bar_text" "$tooltip" "$cls" "$bar_pct"

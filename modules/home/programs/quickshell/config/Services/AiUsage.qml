@@ -10,6 +10,7 @@ Singleton {
 
     readonly property var claude: claudeState
     readonly property var codex: codexState
+    readonly property var ompPass: ompPassState
     readonly property var antigravity: antigravityState
 
     component Provider: Scope {
@@ -90,6 +91,13 @@ Singleton {
         providerName: "Codex CLI"
         providerIcon: "󰚩"
         providerCommand: Commands.codexUsage
+    }
+
+    Provider {
+        id: ompPassState
+        providerName: "OMP Pass"
+        providerIcon: "π"
+        providerCommand: Commands.ompPassUsage
     }
 
     Provider {

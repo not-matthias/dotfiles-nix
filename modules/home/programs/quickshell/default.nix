@@ -41,6 +41,7 @@
     [
       aiUsage.claudeScript
       aiUsage.codexScript
+      aiUsage.ompPassScript
       aiUsage.antigravityScript
       statusBridge.bridge
     ]
@@ -52,6 +53,7 @@
     flashgen = flashgenCommand;
     claudeUsage = "${aiUsage.claudeScript}/bin/quickshell-claude-usage";
     codexUsage = "${aiUsage.codexScript}/bin/quickshell-codex-usage";
+    ompPassUsage = "${aiUsage.ompPassScript}/bin/quickshell-omp-pass-usage";
     antigravityUsage = "${aiUsage.antigravityScript}/bin/quickshell-antigravity-usage";
     statusBridge = "${statusBridge.bridge}/bin/quickshell-status-bridge";
     pavucontrol = "${pkgs.pavucontrol}/bin/pavucontrol";
@@ -72,6 +74,7 @@
         readonly property string flashgen: ${builtins.toJSON commands.flashgen}
         readonly property string claudeUsage: ${builtins.toJSON commands.claudeUsage}
         readonly property string codexUsage: ${builtins.toJSON commands.codexUsage}
+        readonly property string ompPassUsage: ${builtins.toJSON commands.ompPassUsage}
         readonly property string antigravityUsage: ${builtins.toJSON commands.antigravityUsage}
         readonly property string statusBridge: ${builtins.toJSON commands.statusBridge}
         readonly property string pavucontrol: ${builtins.toJSON commands.pavucontrol}
