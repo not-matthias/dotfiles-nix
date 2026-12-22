@@ -191,14 +191,8 @@
         # is_on_ac() is always false: only strategyOnDischarging is honoured.
         # Strix Halo idles near 75 °C, where "quiet" caps the fan at 40% (~950 RPM),
         # below the EC's own idle ~1980 RPM.
-        defaultStrategy = "perf";
-        strategyOnDischarging = "perf";
-      };
-      # Quiet overnight; "quiet" caps the fan at 50%, so a night-time load runs
-      # warmer than during the day.
-      schedule = {
-        enable = true;
-        strategy = "quiet";
+        defaultStrategy = "quiet";
+        strategyOnDischarging = "quiet";
       };
     };
   };
