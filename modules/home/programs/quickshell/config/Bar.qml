@@ -8,6 +8,7 @@ import qs.Components.Flashgen
 import qs.Components.IdleInhibit
 import qs.Components.Language
 import qs.Components.Media
+import qs.Components.NightTemperature
 import qs.Components.PowerProfiles
 import qs.Components.SystemTray
 import qs.Components.Volume
@@ -62,6 +63,7 @@ Item {
         PillGroup {
             id: controls
             Language {}
+            NightTemperature {}
             Media {
                 id: media
                 screen: bar.screen

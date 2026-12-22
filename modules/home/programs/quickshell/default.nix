@@ -6,6 +6,8 @@
   ...
 }: let
   cfg = config.programs.quickshellBar;
+  sunset = config.services.wlsunset;
+  nightTempFile = "${config.xdg.stateHome}/wlsunset-night.env";
   hokumPackage = config.services.hokum.package;
   flashgen = import ./config/Components/Flashgen/default.nix {
     inherit pkgs hokumPackage;
@@ -81,6 +83,13 @@
         readonly property string hokum: ${builtins.toJSON commands.hokum}
         readonly property string niri: ${builtins.toJSON commands.niri}
         readonly property string systemctl: ${builtins.toJSON commands.systemctl}
+        readonly property string nightTempFile: ${builtins.toJSON (
+      if sunset.enable
+      then nightTempFile
+      else ""
+    )}
+        readonly property int nightTemp: ${toString sunset.temperature.night}
+        readonly property int dayTemp: ${toString sunset.temperature.day}
         readonly property string powerProfiles: ${builtins.toJSON commands.powerProfiles}
         readonly property var fanStrategies: ${builtins.toJSON cfg.powerProfiles.fanStrategies}
     }
@@ -175,7 +184,21 @@ in {
         target = "graphical-session.target";
       };
     };
-    xdg.configFile."quickshell/bar".force = true;
+    xdg.configFile = {
+      "quickshell/bar".force = true;
+      "systemd/user/wlsunset.service.d/night-temperature.conf" = lib.mkIf sunset.enable {
+        text = ''
+          [Unit]
+          StartLimitIntervalSec=0
+
+          [Service]
+          Environment=WLSUNSET_NIGHT_ARGS=
+          EnvironmentFile=-${nightTempFile}
+          ExecStart=
+          ExecStart=${builtins.head config.systemd.user.services.wlsunset.Service.ExecStart} $WLSUNSET_NIGHT_ARGS
+        '';
+      };
+    };
 
     # Stop with the session before its Wayland socket disappears.
     systemd.user.services.quickshell.Unit.PartOf = [config.programs.quickshell.systemd.target];
