@@ -1756,16 +1756,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797348107,
-        "narHash": "sha256-OlIepTfUMkJfpT3A8LEZxrsmujNSbyi8f9Qrpz9o9mQ=",
-        "ref": "feat/tern-plugin",
-        "rev": "6991af77ae81719b7fa74c525835fe26de4a31a9",
-        "revCount": 202,
+        "lastModified": 1797888115,
+        "narHash": "sha256-9oAN2r8Et256j6aYiXAlyheUH9we5fn/yHo8cMDjz7o=",
+        "ref": "refs/heads/main",
+        "rev": "44af5933432a888baa9479f3b120839f083a59ab",
+        "revCount": 211,
         "type": "git",
         "url": "https://github.com/not-matthias/taskwarrior-web.git"
       },
       "original": {
-        "ref": "feat/tern-plugin",
         "type": "git",
         "url": "https://github.com/not-matthias/taskwarrior-web.git"
       }

@@ -116,8 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     taskwarrior-web = {
-      # The Tern plugin and its /api/views route are on this branch until PR #81 merges; then drop the ref.
-      url = "git+https://github.com/not-matthias/taskwarrior-web.git?ref=feat/tern-plugin";
+      url = "git+https://github.com/not-matthias/taskwarrior-web.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     language-study = {
