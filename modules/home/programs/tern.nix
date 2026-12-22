@@ -93,6 +93,7 @@ in {
         "ctrl+b>n" = "next_tab";
         "ctrl+b>p" = "previous_tab";
         "ctrl+b>u" = "plugin.links.open";
+        "ctrl+b>y" = "plugin.links.copy";
         "ctrl+b>shift+1" = "plugin.multiplexer.agent_1";
         "ctrl+b>shift+2" = "plugin.multiplexer.agent_2";
         "ctrl+b>shift+3" = "plugin.multiplexer.agent_3";
