@@ -119,6 +119,7 @@ in {
           };
         };
         ".omp/agent/extensions/ask-open-question.ts".source = ./extensions/ask-open-question.ts;
+        ".omp/agent/extensions/antigravity-prompt.ts".source = ./extensions/antigravity-prompt.ts;
         ".omp/agent/extensions/plannotator" = {
           source = plannotatorExt;
           recursive = true;
