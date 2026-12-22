@@ -91,6 +91,7 @@ stream:
 compaction:
   modelThresholds:
     "anthropic/claude-*": "f400000"
+    "deepseek/*": "f400000"
   handoffSaveToDisk: true
   experimentalContextManagement: true
 spotlight:
