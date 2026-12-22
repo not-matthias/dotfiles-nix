@@ -109,6 +109,15 @@ in {
           recursive = true;
         };
         ".omp/agent/AGENTS.md".source = ../shared/AGENTS.md;
+        # omp writes its own state (disabledServers, `omp mcp add`) to mcp.json,
+        # so declarative servers live in the .mcp.json it also reads.
+        # acp-bridge drives ACP agents (e.g. `agy acp`) as MCP tools.
+        ".omp/agent/.mcp.json".text = builtins.toJSON {
+          mcpServers.acp-bridge = {
+            command = "bunx";
+            args = ["@theorionic/mcp-acp-bridge@1.3.0"];
+          };
+        };
         ".omp/agent/extensions/ask-open-question.ts".source = ./extensions/ask-open-question.ts;
         ".omp/agent/extensions/plannotator" = {
           source = plannotatorExt;
