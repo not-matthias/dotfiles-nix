@@ -222,7 +222,7 @@ in {
   services = {
     ratbagd.enable = true;
     kokoro.enable = false;
-    multi-scrobbler.enable = false;
+    multi-scrobbler.enable = true;
     restic = {
       enable = true;
       paths = [
