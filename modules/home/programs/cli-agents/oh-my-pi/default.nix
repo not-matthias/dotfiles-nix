@@ -75,6 +75,27 @@ with lib; let
   compileExtension = args: pkgs.callPackage ../../../../../pkgs/pi-mono/extensions/compile-extension.nix args;
   plannotatorExt = compileExtension {src = ./extensions/plannotator-omp;};
   pluginFiles = import ./plugins.nix {inherit pkgs lib flakes;};
+  # TOS-compliant Antigravity integration: wraps the unmodified `agy` CLI over ACP
+  # without extracting OAuth tokens or injecting OMP's prompt/tools.
+  ompAntigravitySrc = pkgs.fetchFromGitHub {
+    owner = "carrion256";
+    repo = "omp-antigravity";
+    rev = "32d1b85c89ef8cdf533b03f570a0f03fcecce0a3";
+    hash = "sha256-bxMleLnbnxPDgVYO/G5XV4j4iD7IGrBRU/YpPdkjPAo=";
+  };
+  ompAntigravityExt = pkgs.runCommand "omp-antigravity-extension" {} ''
+    mkdir -p $out
+    cp ${ompAntigravitySrc}/antigravity-subagent.ts $out/
+    cp ${ompAntigravitySrc}/agy-acp.ts $out/
+    cp ${ompAntigravitySrc}/omp-delegate-mcp.ts $out/
+    cat > $out/package.json <<'EOF'
+    {
+      "omp": {
+        "extensions": ["./antigravity-subagent.ts"]
+      }
+    }
+    EOF
+  '';
 in {
   options.programs.cli-agents.oh-my-pi = {
     enable = mkEnableOption "oh-my-pi (omp) CLI agent";
@@ -109,19 +130,14 @@ in {
           recursive = true;
         };
         ".omp/agent/AGENTS.md".source = ../shared/AGENTS.md;
-        # omp writes its own state (disabledServers, `omp mcp add`) to mcp.json,
-        # so declarative servers live in the .mcp.json it also reads.
-        # acp-bridge drives ACP agents (e.g. `agy acp`) as MCP tools.
-        ".omp/agent/.mcp.json".text = builtins.toJSON {
-          mcpServers.acp-bridge = {
-            command = "bunx";
-            args = ["@theorionic/mcp-acp-bridge@1.3.0"];
-          };
-        };
         ".omp/agent/extensions/ask-open-question.ts".source = ./extensions/ask-open-question.ts;
         ".omp/agent/extensions/antigravity-prompt.ts".source = ./extensions/antigravity-prompt.ts;
         ".omp/agent/extensions/plannotator" = {
           source = plannotatorExt;
+          recursive = true;
+        };
+        ".omp/agent/extensions/omp-antigravity" = {
+          source = ompAntigravityExt;
           recursive = true;
         };
         ".omp/agent/extensions/atuin.ts".source = ./extensions/atuin.ts;
