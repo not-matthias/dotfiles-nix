@@ -1,5 +1,6 @@
 {
   unstable,
+  stable,
   domain,
   config,
   lib,
@@ -40,7 +41,7 @@ in {
       meilisearch.enable = true;
     };
 
-    services.meilisearch.package = unstable.meilisearch;
+    services.meilisearch.package = stable.meilisearch;
     services.meilisearch.settings = lib.mkForce {
       db_path = "/var/lib/meilisearch";
       dump_dir = "/var/lib/meilisearch/dumps";

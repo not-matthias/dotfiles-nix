@@ -1,5 +1,7 @@
 {
   config,
+  flakes,
+  pkgs,
   lib,
   domain,
   ...
@@ -8,6 +10,7 @@
 in {
   config = lib.mkIf cfg.enable {
     services.gitea = {
+      package = flakes.nixpkgs-service-updates.legacyPackages.${pkgs.stdenv.hostPlatform.system}.gitea;
       settings = {
         server = {
           HTTP_HOST = "0.0.0.0";

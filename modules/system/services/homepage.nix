@@ -1,5 +1,6 @@
 {
   domain,
+  unstable,
   config,
   lib,
   ...
@@ -16,6 +17,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     services.homepage-dashboard = {
+      package = unstable.homepage-dashboard;
       listenPort = 7676;
       allowedHosts = "*";
 

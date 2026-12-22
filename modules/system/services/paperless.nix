@@ -1,6 +1,8 @@
 # https://wiki.nixos.org/wiki/Paperless
 {
   config,
+  flakes,
+  pkgs,
   lib,
   domain,
   ...
@@ -9,6 +11,7 @@
 in {
   config = lib.mkIf cfg.enable {
     services.paperless = {
+      package = flakes.nixpkgs-service-updates.legacyPackages.${pkgs.stdenv.hostPlatform.system}.paperless-ngx;
       port = 11432;
       address = "0.0.0.0";
       settings = {

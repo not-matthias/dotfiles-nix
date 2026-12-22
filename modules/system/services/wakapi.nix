@@ -1,5 +1,6 @@
 {
   config,
+  unstable,
   lib,
   domain,
   ...
@@ -14,6 +15,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     services.wakapi = {
+      package = unstable.wakapi;
       environmentFiles = [
         config.age.secrets.wakapi-salt.path
       ];

@@ -19,6 +19,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-service-updates.url = "github:NixOS/nixpkgs/b49459c9568e003611b2bc50d1f43b5bb2d4d6d2";
     backhub = {
       url = "git+https://github.com/not-matthias/backhub.git";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -11,7 +11,7 @@ in {
   config = lib.mkIf cfg.enable {
     virtualisation.oci-containers.containers.maloja = {
       # https://hub.docker.com/r/krateng/maloja/tags
-      image = "krateng/maloja:3.2.6";
+      image = "krateng/maloja:3.2.12";
       environment = {
         MALOJA_DATA_DIRECTORY = "/mljdata";
         MALOJA_FORCE_PASSWORD = "admin"; # FIXME: Change this

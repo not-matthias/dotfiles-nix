@@ -1132,6 +1132,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-service-updates": {
+      "locked": {
+        "lastModified": 1797850995,
+        "narHash": "sha256-s2lesGEmmU+qO+XlWdWewshgA22bapwRrq6JF52KsO4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "b49459c9568e003611b2bc50d1f43b5bb2d4d6d2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "b49459c9568e003611b2bc50d1f43b5bb2d4d6d2",
+        "type": "github"
+      }
+    },
     "nixpkgs-src": {
       "flake": false,
       "locked": {
@@ -1471,6 +1487,7 @@
         "nix-webapps": "nix-webapps",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_6",
+        "nixpkgs-service-updates": "nixpkgs-service-updates",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
         "notifyhx": "notifyhx",

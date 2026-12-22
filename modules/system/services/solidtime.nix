@@ -87,7 +87,7 @@ in {
 
     version = lib.mkOption {
       type = lib.types.str;
-      default = "0.20.0";
+      default = "0.25.0";
       description = "Docker image version tag for Solidtime";
     };
   };
