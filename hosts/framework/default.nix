@@ -9,11 +9,18 @@
 }: let
   defaultBrowser.desktop = "helium.desktop";
   setFrameworkMicrophoneVolume = pkgs.writeShellScript "set-framework-microphone-volume" ''
+    # Target the built-in mic by name; the default source may be an external mic.
+    set_volume() {
+      id=$(${pkgs.wireplumber}/bin/wpctl list audio sources \
+        | ${pkgs.gawk}/bin/awk -F '\t' '$2 == "alsa_input.pci-0000_c1_00.6.analog-stereo" { print $1 }')
+      [ -n "$id" ] && ${pkgs.wireplumber}/bin/wpctl set-volume "$id" 0.2
+    }
+
     attempts=0
-    while ! ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 0.2 >/dev/null 2>&1; do
+    while ! set_volume >/dev/null 2>&1; do
       attempts=$((attempts + 1))
       if [ "$attempts" -ge 30 ]; then
-        echo "Could not set the default microphone volume to 20%." >&2
+        echo "Could not set the laptop microphone volume to 20%." >&2
         exit 1
       fi
       ${pkgs.coreutils}/bin/sleep 1
@@ -141,7 +148,7 @@ in {
 
     systemd.user.services.framework-microphone-volume = {
       Unit = {
-        Description = "Set the default microphone volume to 20%";
+        Description = "Set the laptop microphone volume to 20%";
         After = ["graphical-session.target" "pipewire.service" "wireplumber.service"];
         Requisite = ["graphical-session.target"];
         PartOf = ["graphical-session.target"];
