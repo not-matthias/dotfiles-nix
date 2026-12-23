@@ -15,6 +15,7 @@ in {
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
       prismlauncher
+      horizon-launcher
     ];
 
     home.file.".local/share/PrismLauncher/instances/1.19.2/.minecraft/mods/bleachhack-1.19.1.jar".source = bleachhack;

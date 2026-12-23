@@ -114,6 +114,7 @@ in {
       gitui.enable = true;
       worktrunk.enable = true;
       helium.enable = true;
+      minecraft.enable = true;
       quickshellBar.flashgenWordOfHour = {
         hskVersion = 2;
         tts = {

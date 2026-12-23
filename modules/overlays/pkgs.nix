@@ -129,6 +129,9 @@
       worktrunk = super.callPackage ../../pkgs/worktrunk.nix {};
     })
     (_self: super: {
+      horizon-launcher = super.callPackage ../../pkgs/horizon-launcher.nix {};
+    })
+    (_self: super: {
       slackcli = super.callPackage ../../pkgs/slackcli.nix {};
     })
     (_self: super: {
