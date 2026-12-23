@@ -10,7 +10,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 |---|---|
 | amp-cli | `0.0.1789566678-g555089` |
 | aw-watcher-media-player | `1.1.4` |
-| Binary Ninja | `6.0.10601` (`pkgs/binary-ninja.nix`) |
+| Binary Ninja | `6.0.10905` (`pkgs/binary-ninja.nix`) |
 | binja-codemode-mcp | `0.2.0` (updated 2026-11-25) |
 | binja-headless | `0.1.0-unstable-2025-02-13` |
 | binja-wasm | `0.2.0` (updated 2026-11-25) |

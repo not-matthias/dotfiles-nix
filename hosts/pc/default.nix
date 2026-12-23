@@ -82,7 +82,7 @@
       nixvim.enable = true;
       vscode.enable = true;
       binary-ninja = {
-        enable = false;
+        enable = true;
         extensions = [
           pkgs.binja-wasm
           pkgs.binja-headless
