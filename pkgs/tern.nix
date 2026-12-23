@@ -28,13 +28,13 @@
 in
   stdenv.mkDerivation rec {
     pname = "tern";
-    version = "1.0.0";
+    version = "1.0.2";
     # Build id from https://build.stencil.so/api/products/tern/versions/<version>/linux-x86_64
-    buildId = "20261220-103148-02e75c1";
+    buildId = "20261222-113618-2d7f515";
 
     src = fetchurl {
       url = "https://build.stencil.so/d/tern/${buildId}/Tern-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-2TnacVwsRalZentFTJZXa5iWHPOJ9MnLTRVA/LqrlEM=";
+      hash = "sha256-NGXfcuDQF6ykElnilY/edklBXGs4fJDXm1Hfv5K0Bbo=";
     };
 
     nativeBuildInputs = [autoPatchelfHook makeWrapper];

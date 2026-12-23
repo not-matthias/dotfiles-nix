@@ -34,7 +34,7 @@ Sources are `pkgs/<name>.nix` unless noted.
 | solidtime desktop | `0.3.2` (`pkgs/solidtime.nix`) |
 | soulsync | `3.6.9` (updated 2026-11-25) |
 | terminal-browser | `0.16.3` (updated 2026-11-25) |
-| tern | `1.0.0` (updated 2026-12-20) |
+| tern | `1.0.2` (updated 2026-12-23) |
 | vmprotect | `demo` (no numeric release identified) |
 
 ## IDA packages and plugins
