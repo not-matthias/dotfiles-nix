@@ -1,7 +1,6 @@
 {
   config,
   domain,
-  flakes,
   lib,
   pkgs,
   ...
@@ -43,7 +42,7 @@ in {
       tmux_status = false;
       material = "Solid";
       opacity = 100;
-      plugins_disabled = ["tidal"];
+      plugins_disabled = ["taskwarrior" "tidal"];
       surface_diffs = "Split";
       surface_fold = true;
       context_bar = false;
@@ -133,10 +132,6 @@ in {
 
     home.activation.ternSpaces = lib.hm.dag.entryAfter ["writeBoundary"] ''
       $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${spaces}
-    '';
-
-    home.activation.ternTaskwarrior = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${flakes.taskwarrior-web}/tern
     '';
 
     # The Tasks block reads the server URL from the session daemon's environment. Tern writes
