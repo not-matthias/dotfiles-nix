@@ -8,9 +8,13 @@ import qs.Shared
 Singleton {
     id: root
 
+    readonly property int minimum: 1000
+    // wlsunset requires the night temperature to stay below the day temperature.
+    readonly property int maximum: Commands.dayTemp - 1
     property int kelvin: Commands.nightTemp
 
     function setKelvin(value) {
+        value = Math.max(minimum, Math.min(maximum, value));
         if (value === kelvin)
             return;
         kelvin = value;
@@ -18,7 +22,7 @@ Singleton {
     }
 
     function adjust(steps) {
-        setKelvin(Math.max(1000, Math.min(Commands.dayTemp - 1, kelvin + 250 * steps)));
+        setKelvin(kelvin + 250 * steps);
     }
 
     FileView {

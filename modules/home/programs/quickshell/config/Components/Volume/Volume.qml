@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
@@ -177,10 +176,8 @@ BarButton {
                         }
                     }
 
-                    Slider {
-                        id: volumeSlider
+                    BarSlider {
                         width: parent.width - muteButton.width - percentageLabel.width - 2 * parent.spacing
-                        height: muteButton.height
                         from: 0
                         to: 1
                         stepSize: 0.01
@@ -189,28 +186,6 @@ BarButton {
                         onMoved: {
                             if (root.sink?.audio)
                                 root.sink.audio.volume = value;
-                        }
-                        background: Rectangle {
-                            x: volumeSlider.leftPadding
-                            y: (volumeSlider.height - height) / 2
-                            width: volumeSlider.availableWidth
-                            height: 4
-                            radius: 2
-                            color: Theme.border
-                            Rectangle {
-                                width: volumeSlider.visualPosition * parent.width
-                                height: parent.height
-                                radius: parent.radius
-                                color: Theme.accent
-                            }
-                        }
-                        handle: Rectangle {
-                            x: volumeSlider.leftPadding + volumeSlider.visualPosition * (volumeSlider.availableWidth - width)
-                            y: (volumeSlider.height - height) / 2
-                            width: 12
-                            height: 12
-                            radius: 6
-                            color: volumeSlider.enabled ? Theme.accent : Theme.muted
                         }
                     }
 

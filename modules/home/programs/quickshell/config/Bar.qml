@@ -63,7 +63,11 @@ Item {
         PillGroup {
             id: controls
             Language {}
-            NightTemperature {}
+            NightTemperature {
+                id: nightTemperature
+                screen: bar.screen
+                popupCenterX: rightItems.x + controls.x + nightTemperature.parent.x + nightTemperature.x + nightTemperature.width / 2
+            }
             Media {
                 id: media
                 screen: bar.screen
