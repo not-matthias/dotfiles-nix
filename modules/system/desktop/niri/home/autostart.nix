@@ -10,10 +10,8 @@
   ];
 
   programs.niri.settings.spawn-at-startup = [
-    # Import environment variables for systemd and D-Bus
-    {command = ["dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP" "NIRI_SOCKET"];}
-    {command = ["systemctl" "--user" "import-environment" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP" "NIRI_SOCKET"];}
-    {command = ["dbus-update-activation-environment" "--all"];}
+    # `niri --session` exports the environment to systemd and D-Bus itself. Exporting it
+    # here would let a nested niri replace the session's WAYLAND_DISPLAY.
 
     # Launch apps via 'uwsm app' to integrate with systemd session management
     {command = ["uwsm" "app" "--" "awww" "img" "${config.home.homeDirectory}/.wallpaper.png"];}
