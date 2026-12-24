@@ -8,6 +8,7 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    ../../modules/system/hardware/framework-speakers.nix
   ];
   home-manager.users.${user} = {
     home.stateVersion = "22.05";
@@ -166,7 +167,6 @@
     powersave.enable = true;
     bluetooth.enable = true;
     sound.enable = true;
-    framework.laptop13.audioEnhancement.enable = true;
     ssd.enable = true;
     fingerprint.enable = true;
     fw-fanctrl.enable = true;
