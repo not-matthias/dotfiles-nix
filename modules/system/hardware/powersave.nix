@@ -13,6 +13,9 @@
 }: let
   cfg = config.hardware.powersave;
 
+  # Keep cells below full to reduce wear; raise to 100 before travel days.
+  chargeLimitPercent = "80";
+
   sysctlBin = "${pkgs.procps}/bin/sysctl";
 
   # Detect current power state and apply the matching sysctl profile.
@@ -47,16 +50,30 @@
       ${sysctlBin} vm.vfs_cache_pressure=50
     else
       # Powersave profile (battery)
-      ${sysctlBin} vm.dirty_ratio=3
-      ${sysctlBin} vm.dirty_background_ratio=1
-      ${sysctlBin} vm.dirty_writeback_centisecs=1500
-      ${sysctlBin} vm.dirty_expire_centisecs=3000
+      ${sysctlBin} vm.dirty_ratio=20
+      ${sysctlBin} vm.dirty_background_ratio=10
+      ${sysctlBin} vm.dirty_writeback_centisecs=6000
+      ${sysctlBin} vm.dirty_expire_centisecs=6000
       ${sysctlBin} vm.laptop_mode=5
       ${sysctlBin} vm.swappiness=1
-      ${sysctlBin} vm.overcommit_memory=1
-      ${sysctlBin} vm.overcommit_ratio=50
       ${sysctlBin} vm.vfs_cache_pressure=100
     fi
+  '';
+
+  # Adaptive backlight management: 0 = off, 4 = strongest. Lowers backlight
+  # power and adjusts colors to compensate; only used on battery.
+  panelPowerSavingsBattery = "3";
+  panelPowerSavingsAc = "0";
+
+  panelPowerSavingsScript = pkgs.writeShellScript "panel-power-savings" ''
+    ac_online=$(cat /sys/class/power_supply/AC*/online 2>/dev/null || echo "1")
+    level=${panelPowerSavingsBattery}
+    [ "$ac_online" = "1" ] && level=${panelPowerSavingsAc}
+
+    for f in /sys/class/drm/card*-eDP-*/amdgpu/panel_power_savings; do
+      [ -w "$f" ] || continue
+      echo "$level" > "$f"
+    done
   '';
 in {
   options.hardware.powersave.enable = lib.mkEnableOption "Powersave Configuration";
@@ -70,6 +87,27 @@ in {
       # Disable Watchdog, can lead to significant power savings
       # See: https://wiki.archlinux.org/title/Power_management#Disabling_NMI_watchdog
       "kernel.nmi_watchdog" = 0;
+    };
+
+    # Deepest PCIe link power states (L1 substates) for NVMe and Wi-Fi.
+    boot.kernelParams = ["pcie_aspm.policy=powersupersave"];
+
+    # Re-apply panel savings and sysctls on AC/battery switches; set the charge
+    # limit and enable PCI runtime PM once at device add.
+    services.udev.extraRules = ''
+      SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="${panelPowerSavingsScript}", RUN+="${powerSysctlScript}"
+      ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_control_end_threshold}="${chargeLimitPercent}"
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
+    '';
+
+    systemd.services.panel-power-savings = {
+      description = "Apply panel power savings for the current power source";
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = panelPowerSavingsScript;
+      };
     };
 
     # Apply correct sysctl profile on boot
@@ -99,27 +137,24 @@ in {
           governor = "powersave";
           platform_profile = "low-power";
           turbo = "never";
-
-          # Maximize battery
           energy_performance_preference = "power";
-          energy_perf_bias = "power";
-          # Omitted scaling_min_freq defaults to cpuinfo_min_freq (419175 kHz here);
-          # any lower value makes auto-cpufreq exit 1 instead of applying the profile.
-          scaling_max_freq = 1200000;
         };
         charger = {
-          governor = "performance";
-          platform_profile = "performance";
-          energy_performance_preference = "performance";
-          turbo = "always";
+          governor = "powersave";
+          platform_profile = "balanced";
+          energy_performance_preference = "balance_performance";
+          turbo = "auto";
         };
+        # Any online USB-C port (hub, phone, 5 V source) counts as "charging" and
+        # selects the charger profile while the battery discharges; trust ACAD only.
+        power_supply_ignore_list.ucsi = "ucsi-source-psy";
       };
     };
 
     powerManagement = {
       enable = true;
       powertop.enable = false;
-      cpuFreqGovernor = lib.mkDefault "performance";
+      cpuFreqGovernor = lib.mkDefault "powersave";
     };
 
     # Allow passwordless auto-cpufreq --force for bar/Walker toggles
