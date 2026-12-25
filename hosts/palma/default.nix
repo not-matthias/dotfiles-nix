@@ -50,6 +50,7 @@ in
       push() {
         rsync -rc --mkpath --chmod=u+w --itemize-changes --delete "$@" ${plugins}/ "$shared/koreader/plugins/"
         rsync -c --mkpath --perms --chmod=700 --itemize-changes "$@" ${./start-sshd} palma:.termux/boot/start-sshd
+        rsync -c --mkpath --perms --chmod=700 --itemize-changes "$@" ${./start-sshd} palma:.shortcuts/tasks/start-sshd
       }
 
       case "''${1:-}" in

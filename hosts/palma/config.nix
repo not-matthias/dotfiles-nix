@@ -9,6 +9,7 @@
     "com.tailscale.ipn"
     "com.termux"
     "com.termux.boot"
+    "com.termux.widget"
     "org.koreader.launcher.fdroid"
   ];
 
