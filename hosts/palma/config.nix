@@ -38,6 +38,11 @@
         url = "https://github.com/AndyHazz/bookends.koplugin/releases/download/v5.31.0/bookends.koplugin-v5.31.0.zip";
         hash = "sha256-ztXXE0IF4YMsaMDHz2xI9PRmQb+759pbUJNo4C4lt7g=";
       };
+      # Brightness and warmth: KOReader has no light driver for the Palma 3.
+      boox-frontlight-sync = fetchzip {
+        url = "https://github.com/oauei/boox-frontlight-sync.koplugin/archive/58734157cef7c9244ef2420c5ecf0d2da08ff41b.tar.gz";
+        hash = "sha256-cBvFpTUi/7QwVsOhvflSCBM1rDy/88F4CzH4VsQBNWc=";
+      };
       miniflux = fetchzip {
         url = "https://github.com/AlgusDark/miniflux.koplugin/releases/download/v0.0.12/miniflux.koplugin.zip";
         hash = "sha256-CSny9GjsFZInkUshr1cycu4I6sB9xsDGh37izy4795o=";
