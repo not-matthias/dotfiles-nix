@@ -18,9 +18,9 @@
   # Install directory, relative to $HOME.
   directory,
   # Shell lines that set up the program's environment.
-  environment ? "",
-  passthru ? {},
-  meta ? {},
+  environment,
+  passthru,
+  meta,
 }:
 writeTextFile {
   name = "${pname}-${version}";
