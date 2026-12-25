@@ -48,6 +48,7 @@ Item {
         id: pointer
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         acceptedButtons: root.interactive ? Qt.AllButtons : Qt.NoButton
         onClicked: function (mouse) {
             root.clicked(mouse.button);

@@ -198,6 +198,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     enabled: root.canSeekPosition
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onPressed: function (mouse) {
                         root.seekTo(mouse.x, seekArea.width);
                     }
