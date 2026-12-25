@@ -12,14 +12,15 @@ in {
   options.programs.worktrunk.enable = lib.mkEnableOption "Worktrunk git worktree manager";
 
   config = lib.mkIf cfg.enable {
-    home.packages = [pkgs.worktrunk];
+    home.packages = [pkgs.worktrunk pkgs.fuse-overlayfs];
 
-    # Reflink gitignored build caches (target/, node_modules/) into new worktrees.
-    # Only on reflink-capable filesystems: elsewhere it would be a full copy.
+    # Share gitignored build caches (target/, node_modules/) with new worktrees:
+    # reflinked where the filesystem can, else mounted with fuse-overlayfs.
     xdg.configFile."worktrunk/config.toml" = {
       force = true;
       source = (pkgs.formats.toml {}).generate "worktrunk-config.toml" {
-        post-start.copy = ''case "$(stat -f -c %T .)" in btrfs|xfs) wt step copy-ignored ;; esac'';
+        post-start.copy = "wt step copy-ignored";
+        step.copy-ignored.overlay = true;
       };
     };
 
