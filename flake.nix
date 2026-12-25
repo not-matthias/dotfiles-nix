@@ -132,9 +132,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     win11-kvm.url = "git+ssh://git@github.com/not-matthias/win11-kvm.git?ref=feat/vfio-timing-port";
-    # Fork with `step.copy-ignored.overlay`, for copy-on-write worktrees on ext4.
+    # Upstream main; pkgs/worktrunk-copy-ignored-overlay.patch adds `step.copy-ignored.overlay`.
     worktrunk = {
-      url = "github:not-matthias/worktrunk/copy-ignored-overlay";
+      url = "github:max-sixty/worktrunk";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };

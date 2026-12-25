@@ -126,7 +126,10 @@
       tern = super.callPackage ../../pkgs/tern.nix {};
     })
     (_self: super: {
-      worktrunk = flakes.worktrunk.packages.${super.stdenv.hostPlatform.system}.default;
+      worktrunk = flakes.worktrunk.packages.${super.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+        # Copy-on-write worktrees on ext4: not-matthias/worktrunk, branch copy-ignored-overlay.
+        patches = (old.patches or []) ++ [../../pkgs/worktrunk-copy-ignored-overlay.patch];
+      });
     })
     (_self: super: {
       horizon-launcher = super.callPackage ../../pkgs/horizon-launcher.nix {};

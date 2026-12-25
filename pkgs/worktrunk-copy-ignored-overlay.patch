@@ -1,0 +1,1390 @@
+From fb4e920bceeda5ccd53df25e2a9d20024d484b92 Mon Sep 17 00:00:00 2001
+From: not-matthias <matthias@codspeed.io>
+Date: Fri, 25 Dec 2026 01:37:09 +0100
+Subject: [PATCH] Share large ignored directories copy-on-write with
+ fuse-overlayfs
+
+- Reflinks are not available on ext4, so `wt step copy-ignored` wrote every
+  worktree a full copy of directories such as `target/`.
+- `step.copy-ignored.overlay = true` takes one snapshot of each large
+  directory and mounts it copy-on-write in every worktree. Snapshots hardlink
+  the files that did not change since the previous one.
+- `wt switch` restores mounts after a reboot, `wt remove` unmounts first, and
+  `wt config state cache clear` deletes unused snapshots.
+- Linux only, off by default, and needs `fuse-overlayfs` and `fusermount3`.
+---
+ dev/config.example.toml                       |   3 +-
+ dev/wt.example.toml                           |   3 +-
+ .../skills/worktrunk/reference/config.md      |   7 +-
+ .../skills/worktrunk/reference/faq.md         |   2 +
+ .../skills/worktrunk/reference/step.md        |  20 +
+ skills/worktrunk/reference/config.md          |   7 +-
+ skills/worktrunk/reference/faq.md             |   2 +
+ skills/worktrunk/reference/step.md            |  20 +
+ src/cli/config.rs                             |   1 +
+ src/cli/mod.rs                                |   6 +-
+ src/cli/step.rs                               |  20 +
+ src/commands/config/state.rs                  |  19 +-
+ src/commands/step/copy_ignored.rs             |  82 ++-
+ src/commands/step/promote.rs                  |  13 +
+ src/commands/step/shared.rs                   |  10 +-
+ src/commands/worktree/switch.rs               |  17 +-
+ src/config/schema.rs                          |   2 +
+ src/config/user/sections.rs                   |  17 +
+ src/git/remove.rs                             |  13 +-
+ src/lib.rs                                    |   2 +
+ src/overlay.rs                                | 565 ++++++++++++++++++
+ tests/integration_tests/step_copy_ignored.rs  | 105 ++++
+ 22 files changed, 913 insertions(+), 23 deletions(-)
+ create mode 100644 src/overlay.rs
+
+diff --git a/dev/config.example.toml b/dev/config.example.toml
+index 13f728f12..9ed50ead4 100644
+--- a/dev/config.example.toml
++++ b/dev/config.example.toml
+@@ -227,8 +227,9 @@
+ # include = [".env", "target/"]   # Used in place of .worktreeinclude; unset by default
+ # exclude = []           # Additional excludes (e.g., [".cache/", ".turbo/"])
+ # reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++# overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ #
+-# Built-in excludes (VCS metadata and tool-state directories) always apply; the `wt step copy-ignored` docs (https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++# Built-in excludes (VCS metadata and tool-state directories) always apply; the `wt step copy-ignored` docs (https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ #
+ # ### User aliases
+ #
+diff --git a/dev/wt.example.toml b/dev/wt.example.toml
+index 5db6d0f2a..d6906cd7e 100644
+--- a/dev/wt.example.toml
++++ b/dev/wt.example.toml
+@@ -52,8 +52,9 @@
+ # include = [".env", "node_modules/", "target/"]   # Used in place of .worktreeinclude
+ # exclude = [".cache/", ".turbo/"]
+ # reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++# overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ #
+-# Built-in excludes (VCS metadata and tool-state directories) always apply; the `wt step copy-ignored` docs (https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++# Built-in excludes (VCS metadata and tool-state directories) always apply; the `wt step copy-ignored` docs (https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ #
+ # ## Project aliases
+ #
+diff --git a/plugins/worktrunk/skills/worktrunk/reference/config.md b/plugins/worktrunk/skills/worktrunk/reference/config.md
+index e76036e96..feb4fcc2c 100644
+--- a/plugins/worktrunk/skills/worktrunk/reference/config.md
++++ b/plugins/worktrunk/skills/worktrunk/reference/config.md
+@@ -329,9 +329,10 @@ preview = true                   # Show the preview panel on open (Alt-p toggles
+ include = [".env", "target/"]   # Used in place of .worktreeinclude; unset by default
+ exclude = []           # Additional excludes (e.g., [".cache/", ".turbo/"])
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ### User aliases
+ 
+@@ -606,9 +607,10 @@ Include patterns, additional excludes, and copy-on-write settings for `wt step c
+ include = [".env", "node_modules/", "target/"]   # Used in place of .worktreeinclude
+ exclude = [".cache/", ".turbo/"]
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ## Project aliases
+ 
+@@ -1249,6 +1251,7 @@ View or drop worktrunk's regenerable caches in one place. Everything here is reb
+ - **Status explanations** — explanations shown in the current `wt list` footer rotation
+ - **Hints** — one-time hints already shown in this repo
+ - **Previous branch** — the `wt switch -` target, re-recorded on the next switch
++- **Snapshots** — directories shared by `step.copy-ignored.overlay` that no worktree is using (`cache clear` only)
+ 
+ `cache clear` drops all of the above with no prompt. It re-shows one-time hints and forgets the `wt switch -` target until the next switch — both repopulate on their own.
+ 
+diff --git a/plugins/worktrunk/skills/worktrunk/reference/faq.md b/plugins/worktrunk/skills/worktrunk/reference/faq.md
+index 16f2b8f42..ea1487d8c 100644
+--- a/plugins/worktrunk/skills/worktrunk/reference/faq.md
++++ b/plugins/worktrunk/skills/worktrunk/reference/faq.md
+@@ -139,6 +139,8 @@ Worktrunk stores repository state, caches, and logs under `.git/`:
+ | `.git/wt/cache/summary/{branch}/{hash}.json` | Cached LLM branch summaries, content-addressed by diff hash | `wt list --full`, `wt switch` (when `[list] summary = true`) |
+ | `.git/wt/cache/status-explanations/shown.json` | Status explanations shown in the current footer rotation | `wt list` |
+ | `.git/wt/cache/picker-preview/*.json` | Rendered preview panes for the interactive picker | `wt switch` |
++| `.git/wt/snapshots/` | Directories that worktrees share copy-on-write | `wt step copy-ignored` (when `[step.copy-ignored] overlay = true`) |
++| `.git/wt-overlays/`, `.git/worktrees/<id>/wt-overlays/` | Each worktree's changes to those directories, deleted with the worktree | `wt step copy-ignored` (when `[step.copy-ignored] overlay = true`) |
+ | `.git/wt/logs/{branch}/**/*.log`, `*.log.head` | Background hook output and the recorded starting commit for each log | Hooks, background `wt remove` |
+ | `.git/wt/logs/commands.jsonl` | Command audit log (~2MB max) | Hooks, LLM commands |
+ | `.git/wt/logs/trace.log` | Human debug trace for issue reporting | Running with `-vv` |
+diff --git a/plugins/worktrunk/skills/worktrunk/reference/step.md b/plugins/worktrunk/skills/worktrunk/reference/step.md
+index 2d7667477..71bae1fe2 100644
+--- a/plugins/worktrunk/skills/worktrunk/reference/step.md
++++ b/plugins/worktrunk/skills/worktrunk/reference/step.md
+@@ -539,6 +539,26 @@ $ wt step copy-ignored --config-set step.copy-ignored.reflink-only=true
+ 
+ Reflinks are per file (like `cp -Rc`), so copy time scales with file count.
+ 
++#### Overlays on Linux without reflinks
++
++On ext4 and other Linux filesystems without reflinks, `overlay = true` shares large directories (64MB and up) between worktrees with [fuse-overlayfs](https://github.com/containers/fuse-overlayfs), which must be installed along with `fusermount3`:
++
++```toml
++# ~/.config/worktrunk/config.toml (or .config/wt.toml)
++[step.copy-ignored]
++overlay = true
++```
++
++The first run copies the directory once, into a snapshot under `.git/wt/snapshots/`. Each worktree then mounts that snapshot and stores only the files it changes. Later snapshots copy only what changed in the source.
++
++- File access through the mount is slower than on the disk itself.
++- Mounts don't survive a reboot. `wt switch` to the worktree restores them, as does `wt step copy-ignored`.
++- Deleting a mounted directory, as `cargo clean` does, empties it and then fails with "Device or resource busy".
++- Remove the worktree with `wt remove`, which unmounts first. `git worktree remove` can't delete a mounted directory.
++- `wt step promote` refuses a worktree with mounted directories.
++
++`wt config state cache clear` deletes snapshots no worktree is using.
++
+ Use the `post-start` hook so the copy runs in the background. Use `pre-start` instead if subsequent hooks or `--execute` command need the copied files immediately.
+ 
+ ### Language-specific notes
+diff --git a/skills/worktrunk/reference/config.md b/skills/worktrunk/reference/config.md
+index e76036e96..feb4fcc2c 100644
+--- a/skills/worktrunk/reference/config.md
++++ b/skills/worktrunk/reference/config.md
+@@ -329,9 +329,10 @@ preview = true                   # Show the preview panel on open (Alt-p toggles
+ include = [".env", "target/"]   # Used in place of .worktreeinclude; unset by default
+ exclude = []           # Additional excludes (e.g., [".cache/", ".turbo/"])
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ### User aliases
+ 
+@@ -606,9 +607,10 @@ Include patterns, additional excludes, and copy-on-write settings for `wt step c
+ include = [".env", "node_modules/", "target/"]   # Used in place of .worktreeinclude
+ exclude = [".cache/", ".turbo/"]
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](https://worktrunk.dev/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ## Project aliases
+ 
+@@ -1249,6 +1251,7 @@ View or drop worktrunk's regenerable caches in one place. Everything here is reb
+ - **Status explanations** — explanations shown in the current `wt list` footer rotation
+ - **Hints** — one-time hints already shown in this repo
+ - **Previous branch** — the `wt switch -` target, re-recorded on the next switch
++- **Snapshots** — directories shared by `step.copy-ignored.overlay` that no worktree is using (`cache clear` only)
+ 
+ `cache clear` drops all of the above with no prompt. It re-shows one-time hints and forgets the `wt switch -` target until the next switch — both repopulate on their own.
+ 
+diff --git a/skills/worktrunk/reference/faq.md b/skills/worktrunk/reference/faq.md
+index 16f2b8f42..ea1487d8c 100644
+--- a/skills/worktrunk/reference/faq.md
++++ b/skills/worktrunk/reference/faq.md
+@@ -139,6 +139,8 @@ Worktrunk stores repository state, caches, and logs under `.git/`:
+ | `.git/wt/cache/summary/{branch}/{hash}.json` | Cached LLM branch summaries, content-addressed by diff hash | `wt list --full`, `wt switch` (when `[list] summary = true`) |
+ | `.git/wt/cache/status-explanations/shown.json` | Status explanations shown in the current footer rotation | `wt list` |
+ | `.git/wt/cache/picker-preview/*.json` | Rendered preview panes for the interactive picker | `wt switch` |
++| `.git/wt/snapshots/` | Directories that worktrees share copy-on-write | `wt step copy-ignored` (when `[step.copy-ignored] overlay = true`) |
++| `.git/wt-overlays/`, `.git/worktrees/<id>/wt-overlays/` | Each worktree's changes to those directories, deleted with the worktree | `wt step copy-ignored` (when `[step.copy-ignored] overlay = true`) |
+ | `.git/wt/logs/{branch}/**/*.log`, `*.log.head` | Background hook output and the recorded starting commit for each log | Hooks, background `wt remove` |
+ | `.git/wt/logs/commands.jsonl` | Command audit log (~2MB max) | Hooks, LLM commands |
+ | `.git/wt/logs/trace.log` | Human debug trace for issue reporting | Running with `-vv` |
+diff --git a/skills/worktrunk/reference/step.md b/skills/worktrunk/reference/step.md
+index 2d7667477..71bae1fe2 100644
+--- a/skills/worktrunk/reference/step.md
++++ b/skills/worktrunk/reference/step.md
+@@ -539,6 +539,26 @@ $ wt step copy-ignored --config-set step.copy-ignored.reflink-only=true
+ 
+ Reflinks are per file (like `cp -Rc`), so copy time scales with file count.
+ 
++#### Overlays on Linux without reflinks
++
++On ext4 and other Linux filesystems without reflinks, `overlay = true` shares large directories (64MB and up) between worktrees with [fuse-overlayfs](https://github.com/containers/fuse-overlayfs), which must be installed along with `fusermount3`:
++
++```toml
++# ~/.config/worktrunk/config.toml (or .config/wt.toml)
++[step.copy-ignored]
++overlay = true
++```
++
++The first run copies the directory once, into a snapshot under `.git/wt/snapshots/`. Each worktree then mounts that snapshot and stores only the files it changes. Later snapshots copy only what changed in the source.
++
++- File access through the mount is slower than on the disk itself.
++- Mounts don't survive a reboot. `wt switch` to the worktree restores them, as does `wt step copy-ignored`.
++- Deleting a mounted directory, as `cargo clean` does, empties it and then fails with "Device or resource busy".
++- Remove the worktree with `wt remove`, which unmounts first. `git worktree remove` can't delete a mounted directory.
++- `wt step promote` refuses a worktree with mounted directories.
++
++`wt config state cache clear` deletes snapshots no worktree is using.
++
+ Use the `post-start` hook so the copy runs in the background. Use `pre-start` instead if subsequent hooks or `--execute` command need the copied files immediately.
+ 
+ ### Language-specific notes
+diff --git a/src/cli/config.rs b/src/cli/config.rs
+index b3cd38264..352afb5b0 100644
+--- a/src/cli/config.rs
++++ b/src/cli/config.rs
+@@ -1113,6 +1113,7 @@ untouched."#)]
+ - **Status explanations** — explanations shown in the current `wt list` footer rotation
+ - **Hints** — one-time hints already shown in this repo
+ - **Previous branch** — the `wt switch -` target, re-recorded on the next switch
++- **Snapshots** — directories shared by `step.copy-ignored.overlay` that no worktree is using (`cache clear` only)
+ 
+ `cache clear` drops all of the above with no prompt. It re-shows one-time hints and forgets the `wt switch -` target until the next switch — both repopulate on their own.
+ 
+diff --git a/src/cli/mod.rs b/src/cli/mod.rs
+index 9970f1408..446d457af 100644
+--- a/src/cli/mod.rs
++++ b/src/cli/mod.rs
+@@ -2354,9 +2354,10 @@ preview = true                   # Show the preview panel on open (Alt-p toggles
+ include = [".env", "target/"]   # Used in place of .worktreeinclude; unset by default
+ exclude = []           # Additional excludes (e.g., [".cache/", ".turbo/"])
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ### User aliases
+ 
+@@ -2631,9 +2632,10 @@ Include patterns, additional excludes, and copy-on-write settings for `wt step c
+ include = [".env", "node_modules/", "target/"]   # Used in place of .worktreeinclude
+ exclude = [".cache/", ".turbo/"]
+ reflink-only = false   # Skip copying when copy-on-write reflinks are not supported
++overlay = false        # Mount large directories with fuse-overlayfs when reflinks are not supported (Linux)
+ ```
+ 
+-Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include` and `reflink-only`, user config overrides project config.
++Built-in excludes (VCS metadata and tool-state directories) always apply; [the `wt step copy-ignored` docs](/step/#wt-step-copy-ignored) list them. User config and project config exclusions are combined; for `include`, `reflink-only`, and `overlay`, user config overrides project config.
+ 
+ ## Project aliases
+ 
+diff --git a/src/cli/step.rs b/src/cli/step.rs
+index 2ad64c7a7..5998850bb 100644
+--- a/src/cli/step.rs
++++ b/src/cli/step.rs
+@@ -411,6 +411,26 @@ $ wt step copy-ignored --config-set step.copy-ignored.reflink-only=true
+ 
+ Reflinks are per file (like `cp -Rc`), so copy time scales with file count.
+ 
++### Overlays on Linux without reflinks
++
++On ext4 and other Linux filesystems without reflinks, `overlay = true` shares large directories (64MB and up) between worktrees with [fuse-overlayfs](https://github.com/containers/fuse-overlayfs), which must be installed along with `fusermount3`:
++
++```toml
++# ~/.config/worktrunk/config.toml (or .config/wt.toml)
++[step.copy-ignored]
++overlay = true
++```
++
++The first run copies the directory once, into a snapshot under `.git/wt/snapshots/`. Each worktree then mounts that snapshot and stores only the files it changes. Later snapshots copy only what changed in the source.
++
++- File access through the mount is slower than on the disk itself.
++- Mounts don't survive a reboot. `wt switch` to the worktree restores them, as does `wt step copy-ignored`.
++- Deleting a mounted directory, as `cargo clean` does, empties it and then fails with "Device or resource busy".
++- Remove the worktree with `wt remove`, which unmounts first. `git worktree remove` can't delete a mounted directory.
++- `wt step promote` refuses a worktree with mounted directories.
++
++`wt config state cache clear` deletes snapshots no worktree is using.
++
+ Use the `post-start` hook so the copy runs in the background. Use `pre-start` instead if subsequent hooks or `--execute` command need the copied files immediately.
+ 
+ ## Language-specific notes
+diff --git a/src/commands/config/state.rs b/src/commands/config/state.rs
+index 9f35d3c2d..1cc67fc50 100644
+--- a/src/commands/config/state.rs
++++ b/src/commands/config/state.rs
+@@ -1104,6 +1104,7 @@ pub fn handle_state_clear_all(yes: bool) -> anyhow::Result<()> {
+     cleared_any |= clear_logs_reported(&repo)?;
+     cleared_any |= clear_hints_reported(&repo)?;
+     cleared_any |= clear_trash_reported(&repo)?;
++    cleared_any |= clear_snapshots_reported(&repo)?;
+ 
+     if !cleared_any {
+         eprintln!("{}", info_message("No stored state to clear"));
+@@ -1128,6 +1129,7 @@ pub fn handle_cache_clear() -> anyhow::Result<()> {
+     cleared_any |= clear_git_commands_reported(&repo)?;
+     cleared_any |= clear_status_explanations_reported(&repo)?;
+     cleared_any |= clear_hints_reported(&repo)?;
++    cleared_any |= clear_snapshots_reported(&repo)?;
+ 
+     if !cleared_any {
+         eprintln!("{}", info_message("No cache to clear"));
+@@ -1140,7 +1142,7 @@ pub fn handle_cache_clear() -> anyhow::Result<()> {
+ //
+ // Each helper clears one category and prints its success message when it
+ // removed anything, returning whether it did. `handle_state_clear_all`
+-// composes all ten; `handle_cache_clear` composes the regenerable subset.
++// composes all of them; `handle_cache_clear` composes the regenerable subset.
+ // Co-locating the clear call with its message keeps the two entry points
+ // reporting identically.
+ 
+@@ -1252,6 +1254,21 @@ fn clear_trash_reported(repo: &Repository) -> anyhow::Result<bool> {
+     ))
+ }
+ 
++/// Clears the snapshots no worktree is mounted from.
++fn clear_snapshots_reported(repo: &Repository) -> anyhow::Result<bool> {
++    #[cfg(target_os = "linux")]
++    if repo.wt_dir().join("snapshots").exists() {
++        return Ok(report_cleared_count(
++            worktrunk::overlay::SnapshotStore::open(repo)?.prune(false)?,
++            "unused snapshot",
++            "unused snapshots",
++        ));
++    }
++    #[cfg(not(target_os = "linux"))]
++    let _ = repo;
++    Ok(false)
++}
++
+ // ==================== State Show Commands ====================
+ 
+ /// Handle the state get command (shows all state)
+diff --git a/src/commands/step/copy_ignored.rs b/src/commands/step/copy_ignored.rs
+index 79e7463be..9c279cd28 100644
+--- a/src/commands/step/copy_ignored.rs
++++ b/src/commands/step/copy_ignored.rs
+@@ -11,10 +11,13 @@ use worktrunk::copy::{
+     ensure_path_within_root, supports_reflink,
+ };
+ use worktrunk::git::{Repository, path_dir_name};
++#[cfg(target_os = "linux")]
++use worktrunk::overlay::{self, Placement, SnapshotStore};
+ use worktrunk::path::format_path_for_display;
+ use worktrunk::progress::{Progress, format_bytes, format_reflink_paren};
+ use worktrunk::styling::{
+     eprintln, format_with_gutter, hint_message, info_message, println, success_message, verbosity,
++    warning_message,
+ };
+ 
+ use crate::output::print_json;
+@@ -23,7 +26,7 @@ use super::shared::{
+     list_and_filter_ignored_entries, load_include_lines, resolve_copy_ignored_config,
+ };
+ 
+-/// Add the four counts a result payload reports, all zero, to an exit that
++/// Add the five counts a result payload reports, all zero, to an exit that
+ /// copied nothing.
+ ///
+ /// An `outcome: "planned"` payload takes none of them. It reports what *would*
+@@ -38,7 +41,7 @@ fn insert_empty_counts(payload: &mut serde_json::Value) {
+     let obj = payload
+         .as_object_mut()
+         .expect("the json! macro above produced an object");
+-    for key in ["files", "bytes", "reflinked", "written"] {
++    for key in ["files", "bytes", "reflinked", "written", "mounted"] {
+         obj.insert(key.to_string(), serde_json::json!(0));
+     }
+ }
+@@ -50,7 +53,8 @@ fn insert_empty_counts(payload: &mut serde_json::Value) {
+ /// exists, only files matching both those include patterns and gitignore
+ /// patterns are copied. With neither, all gitignored files are copied. Uses COW
+ /// (reflink) when available for efficient copying of large directories like
+-/// `target/`.
++/// `target/`; without it, `step.copy-ignored.overlay` mounts those directories
++/// copy-on-write instead.
+ pub fn step_copy_ignored(
+     from: Option<&str>,
+     to: Option<&str>,
+@@ -268,6 +272,19 @@ pub fn step_copy_ignored(
+         );
+     }
+ 
++    #[cfg(target_os = "linux")]
++    let overlays = if copy_ignored_config.overlay() && !supports_reflink(&source_path, &dest_path)?
++    {
++        let git_dir = repo.worktree_at(&dest_path).git_dir()?;
++        overlay::remount(&repo, &dest_path, &git_dir)?;
++        Some((SnapshotStore::open(&repo)?, git_dir))
++    } else {
++        None
++    };
++    // Directories mounted, and those left alone because they have files.
++    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
++    let (mut mounted, mut occupied) = (0usize, Vec::<&Path>::new());
++
+     // `start` auto-detects the TTY; verbose/dry-run already print enough.
+     let progress = if verbose >= 1 || json_mode {
+         Progress::disabled()
+@@ -288,6 +305,31 @@ pub fn step_copy_ignored(
+                 .unwrap_or(src_entry.as_path());
+             let dest_entry = dest_path.join(relative);
+ 
++            #[cfg(target_os = "linux")]
++            if *is_dir
++                && let Some((store, git_dir)) = &overlays
++                && overlay::is_large(src_entry)
++            {
++                let placement = store
++                    .mount_copy(src_entry, &dest_path, git_dir, relative, &progress)
++                    .with_context(|| {
++                        format!("mounting directory {}", format_path_for_display(relative))
++                    })?;
++                match placement {
++                    Placement::Mounted => {
++                        mounted += 1;
++                        continue;
++                    }
++                    // Overwrite what is there, through the mount if there is one.
++                    Placement::AlreadyMounted | Placement::Occupied if force => {}
++                    Placement::AlreadyMounted => continue,
++                    Placement::Occupied => {
++                        occupied.push(relative);
++                        continue;
++                    }
++                }
++            }
++
+             if *is_dir {
+                 // A pure copy deletes no source, so the skip count has nothing to guard.
+                 let _skipped = copy_dir_recursive_with_mode(
+@@ -331,9 +373,10 @@ pub fn step_copy_ignored(
+         // (files and dirs). `files` counts the actual leaves written
+         // (recursive + skipping pre-existing files), `bytes` sums their size,
+         // and `reflinked`/`written` split those leaves by whether the
+-        // filesystem shared the source's extents. `insert_empty_counts` carries
+-        // all four through the exits that copy nothing, so a consumer never
+-        // branches on a key's presence.
++        // filesystem shared the source's extents. `mounted` counts directories
++        // mounted copy-on-write; `files` includes what their snapshot copied.
++        // `insert_empty_counts` carries all five through the exits that copy
++        // nothing, so a consumer never branches on a key's presence.
+         let entries = json_entries(&entries_to_copy, &source_path);
+         let payload = serde_json::json!({
+             "outcome": "copied",
+@@ -345,6 +388,7 @@ pub fn step_copy_ignored(
+             "bytes": copied_bytes,
+             "reflinked": reflinked,
+             "written": written,
++            "mounted": mounted,
+         });
+         print_json(&payload)?;
+         return copying;
+@@ -360,6 +404,32 @@ pub fn step_copy_ignored(
+             ))
+             .append(&format_reflink_paren(reflinked, written))
+         );
++        if mounted > 0 {
++            let dir_word = if mounted == 1 {
++                "directory"
++            } else {
++                "directories"
++            };
++            eprintln!(
++                "{}",
++                success_message(format!("Mounted {mounted} {dir_word} copy-on-write"))
++            );
++        }
++        for relative in occupied {
++            let display = format_path_for_display(relative);
++            eprintln!(
++                "{}",
++                warning_message(cformat!(
++                    "Skipped <bold>{display}</>: it already has files, which a mount would hide"
++                ))
++            );
++            eprintln!(
++                "{}",
++                hint_message(cformat!(
++                    "To mount it, delete it and rerun <underline>wt step copy-ignored</>"
++                ))
++            );
++        }
+     }
+ 
+     Ok(())
+diff --git a/src/commands/step/promote.rs b/src/commands/step/promote.rs
+index d076279ce..5f9c3fe7f 100644
+--- a/src/commands/step/promote.rs
++++ b/src/commands/step/promote.rs
+@@ -399,6 +399,19 @@ pub fn handle_promote(branch: Option<&str>) -> anyhow::Result<PromoteResult> {
+     main_working_tree.ensure_clean("promote", Some(&main_branch), false)?;
+     target_working_tree.ensure_clean("promote", Some(&target_branch), false)?;
+ 
++    // A mount can't be renamed into staging.
++    #[cfg(target_os = "linux")]
++    for (working_tree, name) in [
++        (&main_working_tree, &main_branch),
++        (&target_working_tree, &target_branch),
++    ] {
++        if worktrunk::overlay::has_overlays(&working_tree.git_dir()?)? {
++            bail!(cformat!(
++                "Cannot promote: <bold>{name}</> has directories mounted copy-on-write by step.copy-ignored.overlay"
++            ));
++        }
++    }
++
+     // Check if we're restoring canonical state (promoting default branch back to main worktree)
+     // Only lookup default_branch if needed for messaging (already resolved if no-arg from main)
+     let default_branch = repo.default_branch();
+diff --git a/src/commands/step/shared.rs b/src/commands/step/shared.rs
+index 86d089ab7..7a0d501ae 100644
+--- a/src/commands/step/shared.rs
++++ b/src/commands/step/shared.rs
+@@ -79,15 +79,17 @@ fn default_copy_ignored_excludes() -> Vec<String> {
+ /// Resolve the full copy-ignored config by merging built-in defaults, project
+ /// config (`.config/wt.toml`), and user config (global + per-project overrides).
+ ///
+-/// `exclude` lists are unioned across all layers. For `include` and
+-/// `reflink-only`, user config (including per-project entries, `WORKTRUNK_*`
+-/// env vars, and `--config-set`) overrides project config; `include` defaults
+-/// to unset (`.worktreeinclude` selects) and `reflink-only` to `false`.
++/// `exclude` lists are unioned across all layers. For `include`,
++/// `reflink-only`, and `overlay`, user config (including per-project entries,
++/// `WORKTRUNK_*` env vars, and `--config-set`) overrides project config;
++/// `include` defaults to unset (`.worktreeinclude` selects) and the other two
++/// to `false`.
+ pub(super) fn resolve_copy_ignored_config(repo: &Repository) -> anyhow::Result<CopyIgnoredConfig> {
+     let mut config = CopyIgnoredConfig {
+         include: None,
+         exclude: default_copy_ignored_excludes(),
+         reflink_only: None,
++        overlay: None,
+     };
+     let user_config = repo.user_config();
+     // No `.context()`: `project_config()` already wraps the load failure with
+diff --git a/src/commands/worktree/switch.rs b/src/commands/worktree/switch.rs
+index d545b9b1b..cbe537f13 100644
+--- a/src/commands/worktree/switch.rs
++++ b/src/commands/worktree/switch.rs
+@@ -1170,7 +1170,7 @@ fn same_worktree_path(left: &Path, right: &Path) -> bool {
+ /// Execute a validated switch plan.
+ ///
+ /// Takes a `SwitchPlan` from `plan_switch()` and executes it.
+-/// For `SwitchPlan::Existing`, just records history.
++/// For `SwitchPlan::Existing`, records history and restores overlay mounts.
+ /// For `SwitchPlan::Create`, creates the worktree and runs hooks.
+ fn execute_switch(
+     repo: &Repository,
+@@ -1200,6 +1200,21 @@ fn execute_switch(
+                 let _ = repo.record_switch_source(path, branch.as_deref());
+             }
+ 
++            // A reboot drops the mounts `step.copy-ignored.overlay` made. The
++            // worktree is usable without them, so a failure doesn't stop here.
++            #[cfg(target_os = "linux")]
++            if let Err(error) = repo
++                .worktree_at(&path)
++                .git_dir()
++                .and_then(|git_dir| worktrunk::overlay::remount(repo, &path, &git_dir))
++            {
++                eprintln!(
++                    "{}",
++                    warning_message("Could not remount copy-on-write directories")
++                );
++                eprintln!("{}", format_with_gutter(&format!("{error:#}"), None));
++            }
++
+             let result = if already_at_worktree {
+                 SwitchResult::AlreadyAt(path)
+             } else {
+diff --git a/src/config/schema.rs b/src/config/schema.rs
+index 4185f46af..c5cc8ef26 100644
+--- a/src/config/schema.rs
++++ b/src/config/schema.rs
+@@ -128,6 +128,7 @@ command = "llm -m test"
+ include = ["target/"]
+ exclude = [".cache/"]
+ reflink-only = true
++overlay = true
+ 
+ [aliases]
+ deploy = "make deploy"
+@@ -160,6 +161,7 @@ template-append = "Use conventional commits"
+ include = ["target/"]
+ exclude = [".cache/"]
+ reflink-only = true
++overlay = true
+ 
+ [aliases]
+ deploy = "make deploy"
+diff --git a/src/config/user/sections.rs b/src/config/user/sections.rs
+index fcac2c97d..ff32b9b1d 100644
+--- a/src/config/user/sections.rs
++++ b/src/config/user/sections.rs
+@@ -496,6 +496,16 @@ pub struct CopyIgnoredConfig {
+         skip_serializing_if = "Option::is_none"
+     )]
+     pub reflink_only: Option<bool>,
++
++    /// Mount large directories copy-on-write where reflinks are not supported
++    /// (default: false).
++    ///
++    /// Linux only, and needs `fuse-overlayfs`. When true, `wt step copy-ignored`
++    /// takes one snapshot that worktrees share and mounts it in each, instead
++    /// of writing every worktree a full copy. Files and small directories are
++    /// still copied. `reflink-only` takes precedence.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub overlay: Option<bool>,
+ }
+ 
+ impl CopyIgnoredConfig {
+@@ -504,6 +514,12 @@ impl CopyIgnoredConfig {
+         self.reflink_only.unwrap_or(false)
+     }
+ 
++    /// Mount large directories copy-on-write where reflinks are not supported
++    /// (default: false).
++    pub fn overlay(&self) -> bool {
++        self.overlay.unwrap_or(false)
++    }
++
+     pub fn merged_with(&self, other: &Self) -> Self {
+         let mut exclude = self.exclude.clone();
+         for pattern in &other.exclude {
+@@ -515,6 +531,7 @@ impl CopyIgnoredConfig {
+             include: other.include.clone().or_else(|| self.include.clone()),
+             exclude,
+             reflink_only: other.reflink_only.or(self.reflink_only),
++            overlay: other.overlay.or(self.overlay),
+         }
+     }
+ }
+diff --git a/src/git/remove.rs b/src/git/remove.rs
+index a4ecf7f91..ae5d72400 100644
+--- a/src/git/remove.rs
++++ b/src/git/remove.rs
+@@ -480,9 +480,9 @@ pub fn remove_worktree_with_cleanup(
+ /// # Errors
+ ///
+ /// The ownership, lock, and dirty-worktree gates error, as does a failed
+-/// `--force` backup of uncommitted changes. A
+-/// failed rename is reported as `None`, not an error, and the daemon stop is
+-/// best-effort throughout.
++/// `--force` backup of uncommitted changes, or an overlay that can't be
++/// unmounted. A failed rename is reported as `None`, not an error, and the
++/// daemon stop is best-effort throughout.
+ pub fn stage_worktree_removal(
+     repo: &Repository,
+     worktree_path: &Path,
+@@ -550,6 +550,10 @@ pub fn stage_worktree_removal(
+ 
+     stop_fsmonitor_daemon(&repo.worktree_at(worktree_path));
+ 
++    #[cfg(target_os = "linux")]
++    crate::overlay::unmount(worktree_path, &git_dir)
++        .context("Failed to unmount copy-on-write directories; worktree not removed")?;
++
+     Ok(rename_into_trash(repo, worktree_path, &git_dir))
+ }
+ 
+@@ -575,6 +579,9 @@ fn rename_into_trash(repo: &Repository, worktree_path: &Path, git_dir: &Path) ->
+         })
+         .is_ok()
+     {
++        #[cfg(target_os = "linux")]
++        crate::overlay::stage_layers(git_dir, &staged_path);
++
+         // The rename moved the directory out from under `worktree_path`,
+         // leaving its registration stale for the prune to delete.
+         if let Err(e) = repo.prune_worktree_entry(worktree_path) {
+diff --git a/src/lib.rs b/src/lib.rs
+index bf7a852cc..df6fb1bba 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -13,6 +13,8 @@ pub mod config;
+ pub mod copy;
+ pub mod docs;
+ pub mod git;
++#[cfg(target_os = "linux")]
++pub mod overlay;
+ pub mod path;
+ pub mod priority;
+ pub mod progress;
+diff --git a/src/overlay.rs b/src/overlay.rs
+new file mode 100644
+index 000000000..8b52afc3d
+--- /dev/null
++++ b/src/overlay.rs
+@@ -0,0 +1,565 @@
++//! Copy-on-write directories on Linux filesystems that have no reflinks.
++//!
++//! With `step.copy-ignored.overlay`, `wt step copy-ignored` mounts a large
++//! ignored directory in the destination worktree through `fuse-overlayfs`
++//! instead of copying it. Reads come from a snapshot that worktrees share;
++//! writes go to a layer of the worktree's own. FUSE rather than the kernel's
++//! overlayfs because an unprivileged kernel mount is visible only inside its
++//! own mount namespace, so the user's shell and editor would not see it.
++//!
++//! # Layout
++//!
++//! ```text
++//! <git-common-dir>/wt/snapshots/
++//!   lock            held while snapshots or mounts change
++//!   <id>/source     path the snapshot was taken from; its mtime is the start
++//!   <id>/tree/      the frozen files (`partial/` until the copy completes)
++//! <worktree-git-dir>/wt-overlays/
++//!   <id>/path       mount point, relative to the worktree
++//!   <id>/lower      symlink to the snapshot's `tree/`
++//!   <id>/upper/     the worktree's own writes
++//!   <id>/work/      scratch space `fuse-overlayfs` requires
++//! ```
++//!
++//! # Invariants
++//!
++//! - **Nothing writes to a snapshot once `tree/` exists.** Overlayfs leaves a
++//!   lower layer that changes while mounted undefined, so the source worktree's
++//!   live directory, which its next build rewrites, can never be one. This also
++//!   makes it safe for snapshots to hardlink unchanged files from each other:
++//!   only the first snapshot of a source costs a full copy.
++//! - **A snapshot a worktree refers to is never deleted.** The references are
++//!   the `lower` links. They live in the worktree's git dir, so Git drops them
++//!   with the worktree however it is removed.
++//! - **A mount outlives neither its daemon nor a reboot, but its layers do.**
++//!   [`remount`] restores recorded mounts, and never over files written to the
++//!   bare directory in the meantime.
++
++use std::collections::{HashMap, HashSet};
++use std::ffi::{OsStr, OsString};
++use std::fs;
++use std::io::ErrorKind;
++use std::os::unix::ffi::{OsStrExt, OsStringExt};
++use std::os::unix::fs::MetadataExt;
++use std::path::{Path, PathBuf};
++
++use anyhow::Context;
++use fs2::FileExt;
++
++use crate::copy::{copy_dir_recursive, ensure_path_within_root};
++use crate::git::Repository;
++use crate::path::format_path_for_display;
++use crate::progress::Progress;
++use crate::remove_dir::remove_dir_with_progress;
++use crate::shell_exec::Cmd;
++
++const OVERLAYS_DIR: &str = "wt-overlays";
++
++/// Whether `dir` holds enough data to be worth a mount, each of which runs its
++/// own daemon. Stops walking as soon as it does.
++pub fn is_large(dir: &Path) -> bool {
++    const MIN_BYTES: u64 = 64 * 1024 * 1024;
++
++    let mut bytes = 0;
++    let mut dirs = vec![dir.to_path_buf()];
++    while let Some(dir) = dirs.pop() {
++        // An unreadable or vanished directory is the copy's to report.
++        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
++            let Ok(metadata) = entry.metadata() else {
++                continue;
++            };
++            if metadata.is_dir() {
++                dirs.push(entry.path());
++            } else {
++                bytes += metadata.len();
++                if bytes >= MIN_BYTES {
++                    return true;
++                }
++            }
++        }
++    }
++    false
++}
++
++/// What [`SnapshotStore::mount_copy`] did with a directory.
++pub enum Placement {
++    Mounted,
++    AlreadyMounted,
++    /// The destination has files of its own, which a mount would hide.
++    Occupied,
++}
++
++/// The repository's snapshots, locked against other `wt` processes.
++pub struct SnapshotStore {
++    dir: PathBuf,
++    common_dir: PathBuf,
++    _lock: fs::File,
++}
++
++struct Snapshot {
++    tree: PathBuf,
++    /// Taken from the filesystem's clock before the copy read anything, so it
++    /// compares against source ctimes.
++    started: (i64, i64),
++}
++
++impl SnapshotStore {
++    /// Open the store, waiting for any other process that holds it.
++    pub fn open(repo: &Repository) -> anyhow::Result<Self> {
++        let dir = repo.wt_dir().join("snapshots");
++        fs::create_dir_all(&dir)
++            .with_context(|| format!("creating {}", format_path_for_display(&dir)))?;
++        let lock = fs::File::create(dir.join("lock")).context("opening snapshot lock")?;
++        lock.lock_exclusive().context("locking snapshots")?;
++        Ok(Self {
++            dir,
++            common_dir: repo.git_common_dir().to_path_buf(),
++            _lock: lock,
++        })
++    }
++
++    /// Give `worktree` a copy-on-write copy of `source` at `relative`.
++    ///
++    /// `progress` records the files the snapshot had to copy.
++    pub fn mount_copy(
++        &self,
++        source: &Path,
++        worktree: &Path,
++        git_dir: &Path,
++        relative: &Path,
++        progress: &Progress,
++    ) -> anyhow::Result<Placement> {
++        let target = worktree.join(relative);
++        ensure_path_within_root(&target, worktree)?;
++        match TargetState::of(&target)? {
++            TargetState::Empty => {}
++            TargetState::Mounted => return Ok(Placement::AlreadyMounted),
++            TargetState::Occupied | TargetState::Disconnected => return Ok(Placement::Occupied),
++        }
++
++        // Before the copy, which can take minutes.
++        which::which("fuse-overlayfs").context(
++            "step.copy-ignored.overlay needs fuse-overlayfs, which is not installed or not on PATH",
++        )?;
++
++        let tree = self.snapshot(source, progress)?;
++        let overlays = git_dir.join(OVERLAYS_DIR);
++        fs::create_dir_all(&overlays)
++            .with_context(|| format!("creating {}", format_path_for_display(&overlays)))?;
++        // Dropped, and so deleted, if the mount fails.
++        let overlay = tempfile::Builder::new().prefix("").tempdir_in(&overlays)?;
++        fs::write(overlay.path().join("path"), relative.as_os_str().as_bytes())?;
++        std::os::unix::fs::symlink(&tree, overlay.path().join("lower"))?;
++        // Only now that `lower` marks the new snapshot as in use.
++        self.prune(true)?;
++        fs::create_dir(overlay.path().join("upper"))?;
++        fs::create_dir(overlay.path().join("work"))?;
++        mount(overlay.path(), &target)?;
++        let _ = overlay.keep();
++        Ok(Placement::Mounted)
++    }
++
++    /// Delete snapshots no worktree uses, returning how many went.
++    ///
++    /// `keep_latest` spares the newest snapshot of each source that still
++    /// exists, which is what makes the next one cheap.
++    pub fn prune(&self, keep_latest: bool) -> anyhow::Result<usize> {
++        // Errors propagate: a reference that can't be read is still a reference.
++        let mut keep = self.in_use()?;
++        if keep_latest {
++            keep.extend(
++                self.latest()?
++                    .into_iter()
++                    .filter(|(source, _)| source.exists())
++                    .filter_map(|(_, snapshot)| snapshot_id(&snapshot.tree).map(OsStr::to_owned)),
++            );
++        }
++        let mut pruned = 0;
++        for dir in subdirectories(&self.dir)? {
++            if dir.file_name().is_some_and(|id| keep.contains(id)) {
++                continue;
++            }
++            if remove_dir_with_progress(&dir, &Progress::disabled()) {
++                pruned += 1;
++            }
++        }
++        Ok(pruned)
++    }
++
++    /// Freeze the current contents of `source`, returning the snapshot's tree.
++    fn snapshot(&self, source: &Path, progress: &Progress) -> anyhow::Result<PathBuf> {
++        let previous = self.latest()?.remove(source);
++
++        // Dropped, and so deleted, if the copy fails.
++        let snapshot = tempfile::Builder::new().prefix("").tempdir_in(&self.dir)?;
++        fs::write(
++            snapshot.path().join("source"),
++            source.as_os_str().as_bytes(),
++        )?;
++        let partial = snapshot.path().join("partial");
++        if let Some(previous) = previous {
++            link_unchanged(&previous, source, &partial)?;
++        }
++        // Skips the files linked above. Nothing deletes the source afterwards,
++        // so files that vanished during the copy are no loss.
++        let _skipped = copy_dir_recursive(source, &partial, None, false, progress)?;
++        let tree = snapshot.path().join("tree");
++        fs::rename(&partial, &tree).context("completing snapshot")?;
++        let _ = snapshot.keep();
++        Ok(tree)
++    }
++
++    /// The newest complete snapshot of each source.
++    fn latest(&self) -> anyhow::Result<HashMap<PathBuf, Snapshot>> {
++        let mut latest: HashMap<PathBuf, Snapshot> = HashMap::new();
++        for dir in subdirectories(&self.dir)? {
++            let tree = dir.join("tree");
++            if !tree.is_dir() {
++                continue;
++            }
++            let source_file = dir.join("source");
++            let source = PathBuf::from(OsString::from_vec(fs::read(&source_file)?));
++            let metadata = fs::metadata(&source_file)?;
++            let started = (metadata.mtime(), metadata.mtime_nsec());
++            if latest
++                .get(&source)
++                .is_none_or(|other| other.started < started)
++            {
++                latest.insert(source, Snapshot { tree, started });
++            }
++        }
++        Ok(latest)
++    }
++
++    /// Ids of the snapshots some worktree's overlay reads from.
++    fn in_use(&self) -> anyhow::Result<HashSet<OsString>> {
++        let mut git_dirs = subdirectories(&self.common_dir.join("worktrees"))?;
++        git_dirs.push(self.common_dir.clone());
++
++        let mut ids = HashSet::new();
++        for git_dir in git_dirs {
++            for overlay in subdirectories(&git_dir.join(OVERLAYS_DIR))? {
++                match fs::read_link(overlay.join("lower")) {
++                    Ok(tree) => ids.extend(snapshot_id(&tree).map(OsStr::to_owned)),
++                    // Interrupted before it was linked, so never mounted.
++                    Err(e) if e.kind() == ErrorKind::NotFound => {}
++                    Err(e) => {
++                        return Err(e).with_context(|| {
++                            format!("reading overlay {}", format_path_for_display(&overlay))
++                        });
++                    }
++                }
++            }
++        }
++        Ok(ids)
++    }
++}
++
++/// Mount the worktree's recorded overlays that aren't mounted, as after a
++/// reboot. Cheap when there are none.
++pub fn remount(repo: &Repository, worktree: &Path, git_dir: &Path) -> anyhow::Result<()> {
++    let overlays = recorded(git_dir)?;
++    if overlays.is_empty() {
++        return Ok(());
++    }
++    // Two mounts sharing one writable layer would corrupt it.
++    let _store = SnapshotStore::open(repo)?;
++    for (overlay, relative) in overlays {
++        let target = worktree.join(relative);
++        ensure_path_within_root(&target, worktree)?;
++        match TargetState::of(&target)? {
++            TargetState::Mounted => continue,
++            TargetState::Empty => {}
++            TargetState::Disconnected => detach(&target)?,
++            TargetState::Occupied => anyhow::bail!(
++                "{} has files written while its overlay was not mounted; move them away to remount it",
++                format_path_for_display(&target)
++            ),
++        }
++        mount(&overlay, &target)?;
++    }
++    Ok(())
++}
++
++/// Unmount the worktree's overlays before its directory is removed: a mount
++/// inside it would make the deletion fail.
++///
++/// Detaches even while a process has files open, as deleting an ordinary
++/// directory would.
++pub fn unmount(worktree: &Path, git_dir: &Path) -> anyhow::Result<()> {
++    for (_, relative) in recorded(git_dir)? {
++        let target = worktree.join(relative);
++        if matches!(
++            TargetState::of(&target)?,
++            TargetState::Mounted | TargetState::Disconnected
++        ) {
++            detach(&target)?;
++        }
++    }
++    Ok(())
++}
++
++/// Move a removed worktree's layers into its staged directory, so the
++/// background deletion handles them rather than the foreground command.
++pub(crate) fn stage_layers(git_dir: &Path, staged_worktree: &Path) {
++    let layers = git_dir.join(OVERLAYS_DIR);
++    if let Err(e) = fs::rename(&layers, staged_worktree.join(OVERLAYS_DIR))
++        && e.kind() != ErrorKind::NotFound
++    {
++        // Pruning the worktree's git dir deletes them instead.
++        tracing::debug!(path = %layers.display(), "failed to stage overlay layers: {e}");
++    }
++}
++
++/// Whether the worktree has overlays, mounted or not.
++pub fn has_overlays(git_dir: &Path) -> anyhow::Result<bool> {
++    Ok(!recorded(git_dir)?.is_empty())
++}
++
++/// The worktree's overlays, each with its mount point relative to the worktree.
++fn recorded(git_dir: &Path) -> anyhow::Result<Vec<(PathBuf, PathBuf)>> {
++    let mut overlays = Vec::new();
++    for overlay in subdirectories(&git_dir.join(OVERLAYS_DIR))? {
++        match fs::read(overlay.join("path")) {
++            Ok(path) => overlays.push((overlay, PathBuf::from(OsString::from_vec(path)))),
++            // Interrupted before it was recorded, so never mounted.
++            Err(e) if e.kind() == ErrorKind::NotFound => {}
++            Err(e) => {
++                return Err(e).with_context(|| {
++                    format!("reading overlay {}", format_path_for_display(&overlay))
++                });
++            }
++        }
++    }
++    Ok(overlays)
++}
++
++enum TargetState {
++    /// Absent, or a directory with nothing in it.
++    Empty,
++    Occupied,
++    Mounted,
++    /// Mounted, but the daemon serving it has died.
++    Disconnected,
++}
++
++impl TargetState {
++    fn of(target: &Path) -> anyhow::Result<Self> {
++        let state = || -> std::io::Result<Self> {
++            let metadata = match fs::symlink_metadata(target) {
++                Ok(metadata) => metadata,
++                Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Self::Empty),
++                Err(e) if e.kind() == ErrorKind::NotConnected => return Ok(Self::Disconnected),
++                Err(e) => return Err(e),
++            };
++            if !metadata.is_dir() {
++                return Ok(Self::Occupied);
++            }
++            let entries = fs::read_dir(target);
++            // Not `target/..`, which a dead mount can't resolve.
++            let parent = target.parent().unwrap_or(target);
++            if metadata.dev() != fs::metadata(parent)?.dev() {
++                // The kernel can answer the stat above from its cache after the
++                // daemon has died, but opening the directory always asks it.
++                return Ok(match entries {
++                    Err(e) if e.kind() == ErrorKind::NotConnected => Self::Disconnected,
++                    _ => Self::Mounted,
++                });
++            }
++            Ok(match entries?.next() {
++                None => Self::Empty,
++                Some(_) => Self::Occupied,
++            })
++        };
++        state().with_context(|| format!("inspecting {}", format_path_for_display(target)))
++    }
++}
++
++/// Mount the layers in `overlay` at `target`, creating it if needed.
++fn mount(overlay: &Path, target: &Path) -> anyhow::Result<()> {
++    fs::create_dir_all(target)
++        .with_context(|| format!("creating {}", format_path_for_display(target)))?;
++    // Relative layer names, since `fuse-overlayfs` splits its options on `,`
++    // and `:`, either of which a repository's path can contain.
++    let output = Cmd::new("fuse-overlayfs")
++        .args(["-o", "lowerdir=lower,upperdir=upper,workdir=work"])
++        .arg(target)
++        .current_dir(overlay)
++        .run()
++        .context("running fuse-overlayfs")?;
++    anyhow::ensure!(
++        output.status.success(),
++        "fuse-overlayfs could not mount {}{}:\n{}",
++        format_path_for_display(target),
++        // The resulting "Operation not permitted" doesn't name the cause.
++        if nix::sys::prctl::get_no_new_privs().unwrap_or(false) {
++            " (this process has no_new_privs set, which stops fusermount3 from mounting)"
++        } else {
++            ""
++        },
++        String::from_utf8_lossy(&output.stderr).trim_end()
++    );
++    Ok(())
++}
++
++fn detach(target: &Path) -> anyhow::Result<()> {
++    let output = Cmd::new("fusermount3")
++        .args(["-u", "-z"])
++        .arg(target)
++        .run()
++        .context("running fusermount3")?;
++    anyhow::ensure!(
++        output.status.success(),
++        "fusermount3 could not unmount {}:\n{}",
++        format_path_for_display(target),
++        String::from_utf8_lossy(&output.stderr).trim_end()
++    );
++    Ok(())
++}
++
++/// Hardlink into `dest` every file of `previous` that `source` hasn't changed.
++fn link_unchanged(previous: &Snapshot, source: &Path, dest: &Path) -> anyhow::Result<()> {
++    let mut dirs = vec![PathBuf::new()];
++    while let Some(dir) = dirs.pop() {
++        if !fs::symlink_metadata(source.join(&dir)).is_ok_and(|source| source.is_dir()) {
++            continue;
++        }
++        fs::create_dir_all(dest.join(&dir))?;
++        for entry in fs::read_dir(previous.tree.join(&dir))? {
++            let entry = entry?;
++            let path = dir.join(entry.file_name());
++            let frozen = entry.metadata()?;
++            if frozen.is_dir() {
++                dirs.push(path);
++            } else if frozen.is_file()
++                && fs::symlink_metadata(source.join(&path))
++                    .is_ok_and(|source| is_unchanged(&source, &frozen, previous.started))
++                && let Err(e) = fs::hard_link(entry.path(), dest.join(&path))
++            {
++                // Such as a filesystem's link limit. The copy fills it in.
++                tracing::debug!(path = %path.display(), "copying instead of linking {}: {e}", path.display());
++            }
++        }
++    }
++    Ok(())
++}
++
++/// Whether a source file is still what the snapshot started at `started` froze.
++///
++/// Build caches restore files with a chosen mtime, so size and mtime can match
++/// across different contents. A program can't set ctime, which moves on every
++/// write, chmod, or replacement.
++fn is_unchanged(source: &fs::Metadata, frozen: &fs::Metadata, started: (i64, i64)) -> bool {
++    source.is_file()
++        && source.len() == frozen.len()
++        && source.mode() == frozen.mode()
++        && (source.mtime(), source.mtime_nsec()) == (frozen.mtime(), frozen.mtime_nsec())
++        && (source.ctime(), source.ctime_nsec()) < started
++}
++
++/// The id of the snapshot whose `tree/` is at `tree`.
++fn snapshot_id(tree: &Path) -> Option<&OsStr> {
++    tree.parent()?.file_name()
++}
++
++/// The directories directly inside `dir`, or none if it doesn't exist.
++fn subdirectories(dir: &Path) -> anyhow::Result<Vec<PathBuf>> {
++    let list = || -> std::io::Result<Vec<PathBuf>> {
++        let mut dirs = Vec::new();
++        for entry in fs::read_dir(dir)? {
++            let entry = entry?;
++            if entry.file_type()?.is_dir() {
++                dirs.push(entry.path());
++            }
++        }
++        Ok(dirs)
++    };
++    match list() {
++        Err(e) if e.kind() == ErrorKind::NotFound => Ok(Vec::new()),
++        result => result.with_context(|| format!("reading {}", format_path_for_display(dir))),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::testing::TestRepo;
++
++    /// Return once files written now are stamped later than `path`'s last change.
++    fn wait_for_clock_past(path: &Path, probe: &Path) {
++        let changed = fs::metadata(path).unwrap();
++        let changed = (changed.ctime(), changed.ctime_nsec());
++        loop {
++            fs::write(probe, "").unwrap();
++            let now = fs::metadata(probe).unwrap();
++            if (now.mtime(), now.mtime_nsec()) > changed {
++                return;
++            }
++        }
++    }
++
++    #[test]
++    fn snapshots_share_unchanged_files_and_outlive_only_their_users() {
++        let test = TestRepo::with_initial_commit();
++        let repo = Repository::at(test.root_path()).unwrap();
++        let scratch = crate::testing::tempdir().unwrap();
++        let source = scratch.path().join("target");
++        fs::create_dir_all(source.join("deps")).unwrap();
++        fs::write(source.join("deps/same"), "same").unwrap();
++        fs::write(source.join("edited"), "old").unwrap();
++        fs::write(source.join("deleted"), "gone").unwrap();
++        wait_for_clock_past(&source.join("deleted"), &scratch.path().join("probe"));
++
++        let store = SnapshotStore::open(&repo).unwrap();
++        let first = store.snapshot(&source, &Progress::disabled()).unwrap();
++
++        // What a build cache does: new contents under the old size and mtime.
++        let mtime = fs::metadata(source.join("edited"))
++            .unwrap()
++            .modified()
++            .unwrap();
++        fs::write(source.join("edited"), "new").unwrap();
++        fs::File::open(source.join("edited"))
++            .unwrap()
++            .set_modified(mtime)
++            .unwrap();
++        fs::remove_file(source.join("deleted")).unwrap();
++        fs::write(source.join("added"), "added").unwrap();
++
++        // A worktree reads from the first snapshot, so pruning keeps it.
++        let overlay = test.root_path().join(".git").join(OVERLAYS_DIR).join("a");
++        fs::create_dir_all(&overlay).unwrap();
++        std::os::unix::fs::symlink(&first, overlay.join("lower")).unwrap();
++        wait_for_clock_past(
++            &first.with_file_name("source"),
++            &scratch.path().join("probe"),
++        );
++        let progress = Progress::disabled();
++        let second = store.snapshot(&source, &progress).unwrap();
++        assert_eq!(store.prune(true).unwrap(), 0);
++
++        let inode = |path: PathBuf| fs::metadata(path).unwrap().ino();
++        assert_eq!(
++            inode(first.join("deps/same")),
++            inode(second.join("deps/same"))
++        );
++        assert_ne!(
++            inode(first.join("deps/same")),
++            inode(source.join("deps/same"))
++        );
++        assert_eq!(fs::read_to_string(first.join("edited")).unwrap(), "old");
++        assert_eq!(fs::read_to_string(second.join("edited")).unwrap(), "new");
++        assert!(first.join("deleted").exists());
++        assert!(!second.join("deleted").exists());
++        assert!(second.join("added").exists());
++        assert_eq!(progress.totals().0, 2, "copies only `edited` and `added`");
++
++        // Unused, the older snapshot goes; the newest stays to link against.
++        fs::remove_dir_all(&overlay).unwrap();
++        assert_eq!(store.prune(true).unwrap(), 1);
++        assert!(!first.exists());
++        assert!(second.join("deps/same").exists());
++        assert_eq!(store.prune(false).unwrap(), 1);
++        assert!(!second.exists());
++    }
++}
+diff --git a/tests/integration_tests/step_copy_ignored.rs b/tests/integration_tests/step_copy_ignored.rs
+index 579dfddb0..f789a6a05 100644
+--- a/tests/integration_tests/step_copy_ignored.rs
++++ b/tests/integration_tests/step_copy_ignored.rs
+@@ -2746,3 +2746,108 @@ fn test_copy_ignored_include_rejects_line_break(mut repo: TestRepo) {
+     assert!(!feature_path.join(".env").exists());
+     assert!(!feature_path.join("target").exists());
+ }
++
++/// The life of an overlay: mounted, isolated from the source, restored after
++/// its mount is dropped, never mounted over files, and gone with its worktree.
++///
++/// Run with `--ignored` where `fuse-overlayfs` is installed.
++#[cfg(target_os = "linux")]
++#[rstest]
++#[ignore = "mounts through fuse-overlayfs"]
++fn test_copy_ignored_overlay(mut repo: TestRepo) {
++    fs::write(repo.root_path().join(".gitignore"), "target/\n.env\n").unwrap();
++    repo.run_git(&["add", ".gitignore"]);
++    repo.run_git(&["commit", "-m", "ignore"]);
++    let feature = repo.add_worktree("feature");
++    let occupied = repo.add_worktree("occupied");
++    fs::write(repo.root_path().join(".env"), "KEY=1").unwrap();
++    let source = repo.root_path().join("target");
++    fs::create_dir(&source).unwrap();
++    fs::write(source.join("artifact"), "main").unwrap();
++    // Large enough to mount, without taking up disk.
++    fs::File::create(source.join("large"))
++        .unwrap()
++        .set_len(65 * 1024 * 1024)
++        .unwrap();
++    repo.write_test_config("[step.copy-ignored]\noverlay = true\n");
++    let wt = |args: &[&str], cwd: &Path| {
++        let output = pin_reflink(repo.wt_command(), false)
++            .args(args)
++            .current_dir(cwd)
++            .output()
++            .unwrap();
++        let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
++        assert!(output.status.success(), "wt {args:?}: {stderr}");
++        stderr
++    };
++    let artifact = feature.join("target/artifact");
++    let mounted = |path: &Path| {
++        fs::read_to_string("/proc/self/mountinfo")
++            .unwrap()
++            .contains(path.to_str().unwrap())
++    };
++
++    let stderr = wt(&["step", "copy-ignored"], &feature);
++    assert!(stderr.contains("Mounted 1 directory"), "{stderr}");
++    assert!(mounted(&feature.join("target")));
++    assert_eq!(fs::read_to_string(feature.join(".env")).unwrap(), "KEY=1");
++
++    fs::write(&artifact, "feature").unwrap();
++    assert_eq!(fs::read_to_string(source.join("artifact")).unwrap(), "main");
++    fs::write(source.join("artifact"), "rebuilt").unwrap();
++    assert_eq!(fs::read_to_string(&artifact).unwrap(), "feature");
++
++    // Detaching stands in for the reboot that drops the mount.
++    let detached = Command::new("fusermount3")
++        .args(["-u", "-z"])
++        .arg(feature.join("target"))
++        .status()
++        .unwrap();
++    assert!(detached.success());
++    assert!(!artifact.exists());
++    fs::write(&artifact, "unmounted").unwrap();
++    let stderr = wt(&["switch", "feature"], repo.root_path());
++    assert!(stderr.contains("Could not remount"), "{stderr}");
++    assert_eq!(fs::read_to_string(&artifact).unwrap(), "unmounted");
++    fs::remove_file(&artifact).unwrap();
++    wt(&["switch", "feature"], repo.root_path());
++    assert_eq!(fs::read_to_string(&artifact).unwrap(), "feature");
++
++    fs::create_dir(occupied.join("target")).unwrap();
++    fs::write(occupied.join("target/own"), "own").unwrap();
++    let stderr = wt(&["step", "copy-ignored"], &occupied);
++    assert!(stderr.contains("already has files"), "{stderr}");
++    assert!(!mounted(&occupied.join("target")));
++
++    // A new snapshot is kept even when the clock says an older one is newer.
++    fs::remove_dir_all(occupied.join("target")).unwrap();
++    for entry in fs::read_dir(repo.root_path().join(".git/wt/snapshots")).unwrap() {
++        if let Ok(marker) = fs::File::open(entry.unwrap().path().join("source")) {
++            let future = std::time::SystemTime::now() + std::time::Duration::from_secs(3600);
++            marker.set_modified(future).unwrap();
++        }
++    }
++    wt(&["step", "copy-ignored"], &occupied);
++    assert_eq!(
++        fs::read_to_string(occupied.join("target/artifact")).unwrap(),
++        "rebuilt"
++    );
++    wt(
++        &["remove", "occupied", "--force", "-D", "--foreground"],
++        repo.root_path(),
++    );
++
++    // Open files don't hold up removal, as they wouldn't in a plain directory.
++    let open = fs::File::open(&artifact).unwrap();
++    wt(
++        &["remove", "feature", "--force", "-D", "--foreground"],
++        repo.root_path(),
++    );
++    drop(open);
++    assert!(!feature.exists());
++    assert!(!mounted(&feature));
++    assert_eq!(
++        fs::read_to_string(source.join("artifact")).unwrap(),
++        "rebuilt"
++    );
++}
+-- 
+2.56.1
+
