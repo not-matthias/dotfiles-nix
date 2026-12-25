@@ -31,7 +31,14 @@ in {
       substituters = ["https://niri.cachix.org"];
       trusted-public-keys = ["niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="];
     };
-    nixpkgs.overlays = [flakes.niri.overlays.niri];
+    nixpkgs.overlays = [
+      flakes.niri.overlays.niri
+      (_self: super: {
+        niri = super.niri.overrideAttrs (old: {
+          patches = (old.patches or []) ++ [./set-grayscale.patch];
+        });
+      })
+    ];
 
     stylix.enable = true;
     # UWSM only starts sessions automatically after graphical.target is active.

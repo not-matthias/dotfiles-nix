@@ -1,0 +1,200 @@
+diff --git a/niri-config/src/binds.rs b/niri-config/src/binds.rs
+index 0be7596..1e415d1 100644
+--- a/niri-config/src/binds.rs
++++ b/niri-config/src/binds.rs
+@@ -106,6 +106,7 @@ pub enum Action {
+     Suspend,
+     PowerOffMonitors,
+     PowerOnMonitors,
++    SetGrayscale(#[knuffel(argument)] bool),
+     ToggleDebugTint,
+     DebugToggleOpaqueRegions,
+     DebugToggleDamage,
+@@ -398,6 +399,7 @@ impl From<niri_ipc::Action> for Action {
+             niri_ipc::Action::Quit { skip_confirmation } => Self::Quit(skip_confirmation),
+             niri_ipc::Action::PowerOffMonitors {} => Self::PowerOffMonitors,
+             niri_ipc::Action::PowerOnMonitors {} => Self::PowerOnMonitors,
++            niri_ipc::Action::SetGrayscale { enable } => Self::SetGrayscale(enable),
+             niri_ipc::Action::Spawn { command } => Self::Spawn(command),
+             niri_ipc::Action::SpawnSh { command } => Self::SpawnSh(command),
+             niri_ipc::Action::DoScreenTransition { delay_ms } => Self::DoScreenTransition(delay_ms),
+diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
+index 0aa3cb4..2dac799 100644
+--- a/niri-ipc/src/lib.rs
++++ b/niri-ipc/src/lib.rs
+@@ -202,6 +202,12 @@ pub enum Action {
+     PowerOffMonitors {},
+     /// Power on all monitors via DPMS.
+     PowerOnMonitors {},
++    /// Show all monitors in grayscale.
++    SetGrayscale {
++        /// Whether grayscale is enabled.
++        #[cfg_attr(feature = "clap", arg(action = clap::ArgAction::Set))]
++        enable: bool,
++    },
+     /// Spawn a command.
+     Spawn {
+         /// Command to spawn.
+diff --git a/src/backend/mod.rs b/src/backend/mod.rs
+index 49fbc6b..9ac3226 100644
+--- a/src/backend/mod.rs
++++ b/src/backend/mod.rs
+@@ -125,6 +125,13 @@ impl Backend {
+         }
+     }
+ 
++    pub fn set_grayscale(&mut self, enable: bool) {
++        match self {
++            Backend::Tty(tty) => tty.set_grayscale(enable),
++            Backend::Winit(_) | Backend::Headless(_) => (),
++        }
++    }
++
+     pub fn toggle_debug_tint(&mut self) {
+         match self {
+             Backend::Tty(tty) => tty.toggle_debug_tint(),
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+index 5368c7e..c6e08ac 100644
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -97,6 +97,8 @@ pub struct Tty {
+     dmabuf_global: Option<DmabufGlobal>,
+     // The output config had changed, but the session is paused, so we need to update it on resume.
+     update_output_config_on_resume: bool,
++    // Whether all outputs are shown in grayscale.
++    grayscale: bool,
+     // Whether the debug tinting is enabled.
+     debug_tint: bool,
+     ipc_outputs: Arc<Mutex<IpcOutputMap>>,
+@@ -504,6 +506,7 @@ impl Tty {
+             devices: HashMap::new(),
+             dmabuf_global: None,
+             update_output_config_on_resume: false,
++            grayscale: false,
+             debug_tint: false,
+             ipc_outputs: Arc::new(Mutex::new(HashMap::new())),
+         })
+@@ -702,6 +705,12 @@ impl Tty {
+                                 warn!("error restoring gamma: {err:?}");
+                             }
+                         }
++
++                        if let Err(err) =
++                            set_grayscale_for_crtc(&device.drm, *crtc, self.grayscale)
++                        {
++                            debug!("couldn't restore grayscale: {err:?}");
++                        }
+                     }
+                 }
+ 
+@@ -1332,6 +1341,11 @@ impl Tty {
+             debug!("couldn't reset gamma: {err:?}");
+         }
+ 
++        // This also resets the matrix in case it was set before.
++        if let Err(err) = set_grayscale_for_crtc(&device.drm, crtc, self.grayscale) {
++            debug!("couldn't set grayscale: {err:?}");
++        }
++
+         let surface = device
+             .drm
+             .create_surface(crtc, mode, &[connector.handle()])?;
+@@ -2234,6 +2248,26 @@ impl Tty {
+         Some(device?.gbm.clone())
+     }
+ 
++    pub fn set_grayscale(&mut self, enable: bool) {
++        self.grayscale = enable;
++
++        // Applied to every surface upon session resume.
++        if !self.session.is_active() {
++            return;
++        }
++
++        for device in self.devices.values() {
++            for (&crtc, surface) in &device.surfaces {
++                if let Err(err) = set_grayscale_for_crtc(&device.drm, crtc, enable) {
++                    warn!(
++                        "output {:?}: error setting grayscale: {err:?}",
++                        surface.name.connector
++                    );
++                }
++            }
++        }
++    }
++
+     pub fn set_monitors_active(&mut self, active: bool) {
+         // We only disable the CRTC here, this will also reset the
+         // surface state so that the next call to `render_frame` will
+@@ -3361,6 +3395,57 @@ pub fn set_gamma_for_crtc(
+     Ok(())
+ }
+ 
++/// Sets or clears a grayscale color transformation matrix.
++///
++/// The hardware applies it before the gamma LUT, so gamma-based night light still tints the result.
++fn set_grayscale_for_crtc(
++    device: &DrmDevice,
++    crtc: crtc::Handle,
++    enable: bool,
++) -> anyhow::Result<()> {
++    let _span = tracy_client::span!("set_grayscale_for_crtc");
++
++    let props = device
++        .get_properties(crtc)
++        .context("error getting properties")?;
++    let ctm = props
++        .into_iter()
++        .map(|(prop, _)| prop)
++        .find(|prop| {
++            device
++                .get_property(*prop)
++                .is_ok_and(|info| info.name().to_str() == Ok("CTM"))
++        })
++        .context("missing CTM property")?;
++
++    let blob = if enable {
++        // BT.709 luma coefficients in the S31.32 format of struct drm_color_ctm.
++        let row = [0.2126, 0.7152, 0.0722].map(|x: f64| (x * (1u64 << 32) as f64) as u64);
++        let mut matrix = [row; 3];
++        let blob = drm_ffi::mode::create_property_blob(
++            device.as_fd(),
++            cast_slice_mut(matrix.as_flattened_mut()),
++        )
++        .context("error creating property blob")?;
++        u64::from(blob.blob_id)
++    } else {
++        0
++    };
++
++    let res = device
++        .set_property(crtc, ctm, property::Value::Blob(blob).into())
++        .context("error setting CTM");
++
++    // The CRTC state holds its own reference to the blob.
++    if blob != 0 {
++        if let Err(err) = device.destroy_property_blob(blob) {
++            warn!("error destroying CTM property blob: {err:?}");
++        }
++    }
++
++    res
++}
++
+ fn format_connector_name(connector: &connector::Info) -> String {
+     format!(
+         "{}-{}",
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index f1ad493..f5d78e7 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -682,6 +682,9 @@ impl State {
+             Action::PowerOnMonitors => {
+                 self.niri.activate_monitors(&mut self.backend);
+             }
++            Action::SetGrayscale(enable) => {
++                self.backend.set_grayscale(enable);
++            }
+             Action::ToggleDebugTint => {
+                 self.backend.toggle_debug_tint();
+                 self.niri.queue_redraw_all();

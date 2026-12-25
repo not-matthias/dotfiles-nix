@@ -5,6 +5,7 @@ import qs.Components.Battery
 import qs.Components.Clock
 import qs.Components.DoNotDisturb
 import qs.Components.Flashgen
+import qs.Components.Grayscale
 import qs.Components.IdleInhibit
 import qs.Components.Language
 import qs.Components.Media
@@ -68,6 +69,7 @@ Item {
                 screen: bar.screen
                 popupCenterX: rightItems.x + controls.x + nightTemperature.parent.x + nightTemperature.x + nightTemperature.width / 2
             }
+            Grayscale {}
             Media {
                 id: media
                 screen: bar.screen
