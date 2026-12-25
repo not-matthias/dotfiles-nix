@@ -102,13 +102,6 @@ in {
       niri-organize.enable = true;
       nixvim.enable = true;
       btop.enable = true;
-      obsidian = {
-        enable = true;
-        vault-links.personal = {
-          vaultName = "personal-vault-v2";
-          desktopName = "Obsidian - Personal Vault";
-        };
-      };
       binary-ninja = {
         enable = true;
         extensions = [

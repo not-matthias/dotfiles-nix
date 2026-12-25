@@ -55,7 +55,6 @@
       slack
       awscli2
       imhex
-      unstable.obsidian
 
       # Language servers
       taplo
@@ -72,10 +71,6 @@
         amp.enable = true;
       };
       btop.enable = true;
-      obsidian.vault-links.personal = {
-        vaultName = "personal-vault-v2";
-        desktopName = "Obsidian - Personal Vault";
-      };
       ghidra = {
         enable = true;
         extensions = [
