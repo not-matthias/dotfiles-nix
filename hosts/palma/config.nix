@@ -1,6 +1,9 @@
-# What the Boox Palma should have. Apply it with the `palma` command.
-{fetchzip}: {
-  # F-Droid package ids.
+# What the Boox Palma should have. Apply it with `palma push`.
+{
+  fetchzip,
+  runCommand,
+}: {
+  # F-Droid package ids. `palma diff` lists the missing ones.
   apps = [
     "com.duckduckgo.mobile.android"
     "com.tailscale.ipn"
@@ -11,9 +14,42 @@
 
   koreader = {
     # `palma push` deletes every other plugin in koreader/plugins/.
-    plugins.bookends = fetchzip {
-      url = "https://github.com/AndyHazz/bookends.koplugin/releases/download/v5.31.0/bookends.koplugin-v5.31.0.zip";
-      hash = "sha256-ztXXE0IF4YMsaMDHz2xI9PRmQb+759pbUJNo4C4lt7g=";
+    plugins = {
+      # The plugin reads its profiles from its own folder.
+      anki = let
+        src = fetchzip {
+          url = "https://github.com/Ajatt-Tools/anki.koplugin/archive/55b07ed93d58f2c578c81a28c6fa782aec31d866.tar.gz";
+          hash = "sha256-tH4h9d0dXhdRg0bGa4T7mItPVNfSabXk6SGh7GMoQIk=";
+        };
+      in
+        runCommand "anki.koplugin" {} ''
+          cp -r ${src} $out
+          chmod u+w $out/profiles
+          cat > $out/profiles/basic.lua <<'EOF'
+          return {
+              deckName = "Default",
+              modelName = "Basic",
+              word_field = "Front",
+              def_field = "Back",
+          }
+          EOF
+        '';
+      bookends = fetchzip {
+        url = "https://github.com/AndyHazz/bookends.koplugin/releases/download/v5.31.0/bookends.koplugin-v5.31.0.zip";
+        hash = "sha256-ztXXE0IF4YMsaMDHz2xI9PRmQb+759pbUJNo4C4lt7g=";
+      };
+      miniflux = fetchzip {
+        url = "https://github.com/AlgusDark/miniflux.koplugin/releases/download/v0.0.12/miniflux.koplugin.zip";
+        hash = "sha256-CSny9GjsFZInkUshr1cycu4I6sB9xsDGh37izy4795o=";
+      };
+      readinginsights = fetchzip {
+        url = "https://github.com/peterboda236/readinginsights.koplugin/releases/download/v9.3.2/readinginsights.koplugin.zip";
+        hash = "sha256-Kiy+7NO0qn0KlORxyI1utPhCoayDaG0t7OffRIJnvjI=";
+      };
+      simpleui = fetchzip {
+        url = "https://github.com/doctorhetfield-cmd/simpleui.koplugin/releases/download/3.2.0/simpleui.koplugin.zip";
+        hash = "sha256-83pWf0JHQV1h2AcHeFgwhNHoV9yeCGoipBto8jcCJe8=";
+      };
     };
 
     # Keys of settings.reader.lua, set again each time KOReader starts.
