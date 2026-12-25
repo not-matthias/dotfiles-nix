@@ -140,5 +140,8 @@
     (_self: super: {
       env-redact = super.callPackage ../../pkgs/env-redact {};
     })
+    (_self: super: {
+      zlib-cli = super.callPackage ../../pkgs/zlib-cli {};
+    })
   ];
 }

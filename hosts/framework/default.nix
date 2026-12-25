@@ -74,6 +74,7 @@ in {
       kdePackages.gwenview
       file-roller
       anki
+      zlib-cli
       imhex
       # Language servers
       taplo

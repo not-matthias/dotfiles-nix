@@ -1,0 +1,70 @@
+--- a/internal/cli/dotenv.go
++++ b/internal/cli/dotenv.go
+@@ -12,19 +12,12 @@
+ 	"github.com/joho/godotenv"
+ )
+ 
+-// loadDotEnv loads .env from the working directory, then from the global
+-// config dir (~/.config/zlib). godotenv never overrides variables that are
+-// already set, so precedence is: real environment > working-dir .env >
+-// config-dir .env.
++// loadDotEnv loads .env from the global config dir (~/.config/zlib). godotenv
++// never overrides variables that are already set, so the real environment wins.
++// The working directory is untrusted: a .env there could set ZLIB_PROXY and
++// SSL_CERT_FILE and intercept the session.
+ func loadDotEnv() error {
+ 	captureSettingsEnvironment()
+-	wd, err := os.Getwd()
+-	if err != nil {
+-		return fmt.Errorf("failed to determine current directory for .env loading: %w", err)
+-	}
+-	if err := loadDotEnvFrom(wd); err != nil {
+-		return err
+-	}
+ 	dir, err := config.Dir()
+ 	if err != nil {
+ 		// No home dir (rare); skip the global .env rather than fail startup.
+--- a/internal/cli/dotenv_test.go
++++ b/internal/cli/dotenv_test.go
+@@ -103,7 +103,7 @@
+ 	}
+ }
+ 
+-func TestLoadDotEnvPrefersWorkingDirOverConfigDir(t *testing.T) {
++func TestLoadDotEnvIgnoresWorkingDir(t *testing.T) {
+ 	writeConfigDotEnv(t, "ZLIB_SMTP_PWD=from-config-dir\n")
+ 
+ 	cwd := t.TempDir()
+@@ -116,8 +116,8 @@
+ 	if err := loadDotEnv(); err != nil {
+ 		t.Fatalf("loadDotEnv() error = %v", err)
+ 	}
+-	if got := os.Getenv("ZLIB_SMTP_PWD"); got != "from-cwd" {
+-		t.Fatalf("expected cwd .env to win, got %q", got)
++	if got := os.Getenv("ZLIB_SMTP_PWD"); got != "from-config-dir" {
++		t.Fatalf("expected cwd .env to be ignored, got %q", got)
+ 	}
+ }
+ 
+--- a/internal/cli/settings_store.go
++++ b/internal/cli/settings_store.go
+@@ -79,10 +79,6 @@
+ 	if err != nil {
+ 		return settingsStore{}, err
+ 	}
+-	wd, err := os.Getwd()
+-	if err != nil {
+-		return settingsStore{}, err
+-	}
+ 	env := settingsEnvironment
+ 	if env == nil {
+ 		env = make(map[string]string)
+@@ -92,7 +88,7 @@
+ 			}
+ 		}
+ 	}
+-	return settingsStore{global: global, local: filepath.Join(wd, ".env"), kindle: config.KindleConfigPath(), env: env}, nil
++	return settingsStore{global: global, local: global, kindle: config.KindleConfigPath(), env: env}, nil
+ }
+ 
+ func readSettingsEnv(path string) (map[string]string, error) {
