@@ -12,6 +12,13 @@
       controlPersist = "10m";
       hashKnownHosts = true;
     };
+    # Termux sshd on the Boox Palma, used by hosts/palma.
+    settings."palma palma-3" = {
+      HostName = "palma-3";
+      Port = 8022;
+      IdentityFile = "~/.ssh/id_ed25519";
+      IdentitiesOnly = true;
+    };
     settings."boox boox.ide-snares.ts.net" = {
       HostName = "boox.ide-snares.ts.net";
       Port = 2222;

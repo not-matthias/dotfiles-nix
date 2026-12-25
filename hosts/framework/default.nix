@@ -45,6 +45,7 @@ in {
     programs.taskwarrior.enable = true;
     home.stateVersion = "22.05";
     home.packages = with pkgs; [
+      (callPackage ../palma {})
       uv
       bun
       nodejs
