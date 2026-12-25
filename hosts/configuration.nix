@@ -72,14 +72,16 @@
     command-not-found.enable = false;
     nix-ld = {
       enable = true;
-      libraries = with pkgs; [
-        libevdev
-        libdrm
-        elfutils.out
-        zlib
-        zstd
-        stdenv.cc.cc.lib
-      ];
+      libraries = with pkgs;
+        [
+          libevdev
+          libdrm
+          elfutils.out
+          zlib
+          zstd
+          stdenv.cc.cc.lib
+        ]
+        ++ lib.optionals config.home-manager.users.${user}.programs.tern.enable tern.runtimeLibraries;
     };
   };
 

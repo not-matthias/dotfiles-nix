@@ -2,8 +2,9 @@
   lib,
   stdenv,
   fetchurl,
-  autoPatchelfHook,
-  makeWrapper,
+  callPackage,
+  gnutar,
+  gzip,
   writeShellScriptBin,
   perf,
   openssl,
@@ -16,6 +17,15 @@
   glib-networking,
   zenity,
 }: let
+  version = "1.0.3";
+  # Build id from https://build.stencil.so/api/products/tern/versions/<version>/linux-x86_64
+  buildId = "20261223-151650-8055aad";
+
+  src = fetchurl {
+    url = "https://build.stencil.so/d/tern/${buildId}/Tern-${version}-linux-x86_64.tar.gz";
+    hash = "sha256-dzBIZretuffQHTKmGrN5k0pw3ziRYZDDbu/PblOnBJ0=";
+  };
+
   # Bound perf's per-CPU buffers independently of the host's perf_event_mlock_kb.
   perfMmapPages = 1024;
   profilingPerf = writeShellScriptBin "perf" ''
@@ -26,40 +36,33 @@
     exec ${lib.getExe perf} "$@"
   '';
 in
-  stdenv.mkDerivation rec {
+  callPackage ./self-updating.nix {} {
     pname = "tern";
-    version = "1.0.3";
-    # Build id from https://build.stencil.so/api/products/tern/versions/<version>/linux-x86_64
-    buildId = "20261223-151650-8055aad";
+    inherit version;
+    mainProgram = "tern";
+    seed = "${lib.getExe gnutar} --use-compress-program=${lib.getExe gzip} -xOf ${src} tern/tern";
+    directory = ".local/opt/tern";
 
-    src = fetchurl {
-      url = "https://build.stencil.so/d/tern/${buildId}/Tern-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-dzBIZretuffQHTKmGrN5k0pw3ziRYZDDbu/PblOnBJ0=";
-    };
-
-    nativeBuildInputs = [autoPatchelfHook makeWrapper];
-    buildInputs = [openssl stdenv.cc.cc.lib];
-    runtimeDependencies = [
-      (lib.getLib wayland)
-      (lib.getLib pipewire)
-      (lib.getLib libxkbcommon)
-      (lib.getLib libGL)
-      (lib.getLib vulkan-loader)
-      (lib.getLib webkitgtk_4_1)
-    ];
-    dontBuild = true;
-    dontStrip = true;
-
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out/libexec/tern"
-      cp tern "$out/libexec/tern/"
-      # Native close confirmations and file dialogs require a Linux dialog helper.
-      makeWrapper "$out/libexec/tern/tern" "$out/bin/tern" \
-        --prefix GIO_EXTRA_MODULES : "${lib.getLib glib-networking}/lib/gio/modules" \
-        --prefix PATH : "${lib.makeBinPath [profilingPerf zenity]}"
-      runHook postInstall
+    # Native close confirmations and file dialogs require a Linux dialog helper.
+    environment = ''
+      export GIO_EXTRA_MODULES="${lib.getLib glib-networking}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
+      export PATH="${lib.makeBinPath [profilingPerf zenity]}:$PATH"
     '';
+
+    passthru = {
+      inherit src;
+      # Loaded through nix-ld. LD_LIBRARY_PATH would leak into every shell Tern starts.
+      runtimeLibraries = [
+        openssl
+        stdenv.cc.cc.lib
+        wayland
+        pipewire
+        libxkbcommon
+        libGL
+        vulkan-loader
+        webkitgtk_4_1
+      ];
+    };
 
     meta = {
       description = "Native terminal with persistent multiplexer sessions";
@@ -67,6 +70,5 @@ in
       license = lib.licenses.unfree;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
       platforms = ["x86_64-linux"];
-      mainProgram = "tern";
     };
   }

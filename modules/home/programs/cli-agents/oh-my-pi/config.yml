@@ -42,10 +42,9 @@ autolearn:
   enabled: true
   autoContinue: true
 
-# The binary lives in a read-only store path, so a self-update rewrites whatever
-# wrapper path omp was launched through instead.
+# Installs new releases into the writable copy that pkgs/oh-my-pi.nix launches.
 update:
-  auto: false
+  auto: true
 startup:
   checkUpdate: true
 

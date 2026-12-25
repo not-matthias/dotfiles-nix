@@ -23,7 +23,7 @@ Retry the exact `samply record` command and confirm it writes a `.json.gz` profi
 ```bash
 sudo sysctl -w kernel.perf_event_paranoid=-1
 ```
-`pkgs/tern.nix:19-26` in dotfiles-nix works around the quota with `perf record --mmap-pages=1024`.
+`profilingPerf` in `pkgs/tern.nix` in dotfiles-nix works around the quota with `perf record --mmap-pages=1024`.
 
 ## Persist on NixOS
 ```nix

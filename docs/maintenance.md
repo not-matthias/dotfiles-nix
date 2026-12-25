@@ -44,7 +44,14 @@ Run `nix flake update`, review `flake.lock`, then build and activate the intende
 
 Nix registry entries affect shorthand references used by the CLI, not the dependencies pinned in this repository's lockfile. Inspect them with `nix registry list`; use flake updates to change repository dependencies.
 
-OMP is pinned separately in [pkgs/oh-my-pi.nix](../pkgs/oh-my-pi.nix), not in `flake.lock`. Version 19.8.14 (2026-12-24) uses the upstream binary checksum. Rebuild and activate the host configuration after changing the pin.
+OMP and Tern update themselves. Their launchers run a writable copy, which Nix generations do not roll back:
+
+| Program | Copy | Pinned first version |
+|---|---|---|
+| OMP | `~/.local/share/oh-my-pi/bin/omp` | [pkgs/oh-my-pi.nix](../pkgs/oh-my-pi.nix) |
+| Tern | `~/.local/opt/tern/tern` | [pkgs/tern.nix](../pkgs/tern.nix) |
+
+The pinned version is only used when the copy does not exist. To return to it, quit the program, move the copy to the trash and start the program again. Turn off automatic updates first, or it updates again: `update.auto` in the OMP configuration, or **Auto-update** in Tern's settings.
 
 ## Garbage collection
 
