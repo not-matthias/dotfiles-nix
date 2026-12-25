@@ -98,7 +98,7 @@
       requiredMount = "mnt-data-personal.mount";
       scrobblerUrl = "http://localhost:42010/apis/listenbrainz/1/";
     };
-    octo-fiesta.enable = true;
+    octo-fiesta.enable = false;
     slskd = {
       enable = false;
       settings.shares = {
@@ -125,7 +125,7 @@
     vikunja-app.enable = true;
     # tandoor-recipes.enable = true;
     # jellyfin.enable = true;
-    stump.enable = true;
+    stump.enable = false;
     # soulsync.enable = true;
     # nocodb.enable = true;
     # nitter.enable = true;
