@@ -126,7 +126,7 @@
       tern = super.callPackage ../../pkgs/tern.nix {};
     })
     (_self: super: {
-      worktrunk = super.callPackage ../../pkgs/worktrunk.nix {};
+      worktrunk = flakes.worktrunk.packages.${super.stdenv.hostPlatform.system}.default;
     })
     (_self: super: {
       horizon-launcher = super.callPackage ../../pkgs/horizon-launcher.nix {};
