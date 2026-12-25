@@ -79,7 +79,7 @@
     };
     calibre-web = {
       enable = false;
-      options.calibreLibrary = "/mnt/data/personal/books/calibre-library";
+      options.calibreLibrary = "/mnt/data/personal/books/library";
     };
     # ollama = {
     #   enable = true;

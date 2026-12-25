@@ -15,8 +15,8 @@ in {
 
     # Ensure proper permissions for the Calibre library
     systemd.tmpfiles.rules = [
-      "Z /mnt/data/personal/books/calibre-library 0775 calibre-web calibre-web -"
-      "Z /mnt/data/personal/books/calibre-library/metadata.db 0664 calibre-web calibre-web -"
+      "Z /mnt/data/personal/books/library 0775 calibre-web calibre-web -"
+      "Z /mnt/data/personal/books/library/metadata.db 0664 calibre-web calibre-web -"
     ];
 
     services.caddy.virtualHosts."books.${domain}".extraConfig = ''
