@@ -9,11 +9,6 @@
     "org.koreader.launcher.fdroid"
   ];
 
-  termux.packages = [
-    "openssh"
-    "rsync"
-  ];
-
   koreader = {
     # `palma push` deletes every other plugin in koreader/plugins/.
     plugins.bookends = fetchzip {
