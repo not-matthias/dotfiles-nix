@@ -17,14 +17,27 @@ Audit, trim, compress first-party skills; lose no rules.
 - Global `~/.omp/agent/skills`, `AGENTS.md`: Nix store symlinks. Edit source here.
 - Live copies change only after `bf` (`sudo nixos-rebuild switch --flake .#framework`).
 
+## Script
+
+Run from anywhere in dotfiles-nix. Covers first-party skills only, skips vendored.
+
+```bash
+A=<skill-dir>/scripts/audit.py
+uv run --script $A usage [--days 30] [--managed]  # reads, sessions, sizes; --managed: ~/.omp managed skills
+uv run --script $A check [skill ...]              # frontmatter, code fences, links, scripts never mentioned
+uv run --script $A diff [ref] [skill ...]         # vs HEAD: bytes saved, lost comments, URLs, commands
+```
+
+- `check`: exit 1 on any finding.
+- `diff`: exit 1 on lost source comment or URL. Lost literal: review, restore or report.
+- `diff` cannot see lost prose rules. Compare those by reading.
+
 ## Usage census
 
 Source: `~/.omp/skill-usage.csv` (columns `timestamp,skill,path,session,cwd`).
 
 - NEVER count `skill://<name>` in session logs: undercounts badly.
-- Count rows per `skill`. Sessions: distinct `session`.
 - `path`: file read (`references/x` counts under skill). Reference read on most loads belongs merged into `SKILL.md`.
-- Last 30 days: filter `timestamp` before ranking.
 - Startup cost: sum of names + descriptions (one list every session). Body/reference bytes load on use only. Compare sizes separately.
 - 0 reads can mean new skill. Check created date or file mtime before calling unused.
 
@@ -72,7 +85,6 @@ omp compress FILE -o OUT.md   # isolated agent session, reports dropped claims
 - NEVER let it touch frontmatter `description`. Verify byte-identical after. Rework by hand, see [Descriptions](#descriptions).
 - Read every reported loss. Restore source/licence comments draft dropped.
 - Code blocks: compare before/after. Compress may turn tables into bullets or drop interactive transcripts. Verify every exact command/flag still present.
-- Compare byte counts and `grep -c '```'` (even, unchanged unless intended).
 
 ### Hand rewrite (already dense or bulleted)
 
@@ -111,16 +123,15 @@ Run from repo root (omp `cd -` can land elsewhere):
 ```bash
 S=modules/home/programs/cli-agents/shared
 out=$(nix-build --no-out-link -E "with import <nixpkgs> {}; callPackage ./$S/skills.nix {}")
-wc -c $out/<skill>/SKILL.md
-# relative links must resolve under $out/<skill>/
-rg -o '\]\(((\.\./|references/)[^)#]*)' -r '$1' $out/<skill>/SKILL.md | while read l; do [ -e "$out/<skill>/$l" ] || echo "BROKEN $l"; done
+A=$S/skills/meta/skill-audit/scripts/audit.py
+uv run --script $A check
+uv run --script $A diff
 git diff --check -- $S
 rg -n '<deleted-file>' $S modules/home/programs/cli-agents/oh-my-pi   # dangling references
 uv run --script modules/home/programs/cli-agents/oh-my-pi/rules/<rule>.test.py   # if a rule changed
 ```
 
-- Frontmatter: starts `---`, valid YAML. Quote descriptions containing `: `.
-- End with newline.
+- Quote descriptions containing `: `.
 - Keep copyright/licence comments (`Source:`, `Adapted from`, CC BY, MIT).
 - `gh code-search` does not exist: GitHub code search is `gh search code`. Verify any command you touch.
 
