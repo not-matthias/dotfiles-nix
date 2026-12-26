@@ -9,6 +9,7 @@ theme:
   dark: graphite
 
 composer:
+  tokenRate: true
   shape: pi
   predictions: true
 statusLine:
