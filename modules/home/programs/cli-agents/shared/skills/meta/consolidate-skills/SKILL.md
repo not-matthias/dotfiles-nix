@@ -5,31 +5,38 @@ description: Audit, deduplicate, and consolidate first-party agent skills to red
 
 # Consolidate Skills
 
-Reduce startup context without losing useful procedures. Audit and propose by default; apply only approved changes. Imported skills remain unchanged, including their attribution and update path.
+- Goal: less startup context, no useful procedure lost.
+- Default: audit and propose. Apply only approved changes.
+- Imported skills stay unchanged, including attribution and update path.
 
 ## Choose the procedure
 
-- For merging, generalizing, or retiring skills, read [Merge review](references/merge-review.md).
-- For an approved bulk merge, follow the [bulk merge procedure](references/merge-review.md#bulk-merges).
-- For missing skills, wrong versions, hidden entries, or dotfiles-nix wiring, read [Discovery](references/discovery.md).
-- Only when project-local relocation is requested, read [Relocation](references/relocation.md).
+- Merge, generalize, or retire skills: [Merge review](references/merge-review.md)
+- Approved bulk merge: [bulk merge procedure](references/merge-review.md#bulk-merges)
+- Missing skills, wrong versions, hidden entries, dotfiles-nix wiring: [Discovery](references/discovery.md)
+- Project-local relocation, only when requested: [Relocation](references/relocation.md)
 
 ## Inventory and propose
 
-1. Resolve configured roots and symlink targets. Record names, descriptions, ownership, resources, and inbound references; do not count installed copies as separately authored skills.
-2. Read complete candidate bodies and relevant resources. Compare intent, prerequisites, procedure, and safety boundaries, not just names. Missing usage data means unknown use. A locally absent tool may still be useful remotely or on demand.
-3. Prefer a managed survivor or a new managed root. Keep project-specific skills globally available unless the user asks to change their scope. Suggest suitable existing dotfiles-nix targets separately, naming exact paths and references; do not move new consolidations there by default.
-4. Present each family with sources, destination, retained facts, contradictions, proposed deletions, and conditional reference routes. Keep different intents or permission boundaries separate.
-5. Measure exposed name/description bytes separately from root-plus-required-reference bytes. Use a tokenizer only if available; never label byte estimates as tokens. Directory grouping alone saves no startup context.
+1. Resolve roots and symlink targets. Record names, descriptions, ownership, resources, inbound references. Installed copies are not separate skills.
+2. Read complete bodies and relevant resources. Compare intent, prerequisites, procedure, safety boundaries, not only names. No usage data means unknown use. Tool missing locally may still be useful remotely.
+3. Prefer a managed survivor or new managed root. Keep project-specific skills global unless user asks. Suggest dotfiles-nix targets separately with exact paths; do not move consolidations there by default.
+4. Per family, show: sources, destination, retained facts, contradictions, proposed deletions, reference routes. Keep different intents or permission boundaries separate.
+5. Measure name/description bytes separately from root-plus-required-reference bytes. Never label byte estimates as tokens. Directory grouping alone saves no startup context.
 
-Report the savings and selection tradeoff, including rare cases made harder to find. Include a **Suggested dotfiles-nix merges** section when applicable. Stop until mutations are approved.
+- Report savings and tradeoff, including rare cases that get harder to find.
+- Add **Suggested dotfiles-nix merges** section when applicable.
+- **Stop until mutations are approved.**
 
 ## Apply and verify
 
-- Back up complete source directories and preserve unrelated work. Use the supported managed-skill API; never edit generated/store-backed copies or restricted user-authored roots.
-- Keep roots short. Put variant details in references linked directly with reading conditions; retain exact flags, errors, ordering, and restoration requirements.
-- Update inbound links and registrations. Verify frontmatter, unique names, resources, attribution, and effective discovery before retiring originals. A repository edit is not an installed update.
-- Check ordinary, rare-gotcha, and adjacent-unrelated prompts. Distinguish a routing simulation from actual runtime discovery; do not execute dangerous examples as a documentation test.
-- Report measured startup and representative activation deltas, changed paths, and blocked cutovers. Do not commit, push, rebuild, or activate configuration unless requested.
+- Back up complete source directories. Preserve unrelated work.
+- Use the managed-skill API. Never edit generated or store-backed copies, or restricted user-authored roots.
+- Keep roots short. Variant details go in directly linked references with reading conditions. Retain exact flags, errors, ordering, restoration requirements.
+- Update inbound links and registrations.
+- Before retiring originals, verify frontmatter, unique names, resources, attribution, effective discovery. A repository edit is not an installed update.
+- Test ordinary, rare-gotcha, and adjacent-unrelated prompts. A routing simulation is not runtime discovery. Never execute dangerous examples as a documentation test.
+- Report measured startup and activation deltas, changed paths, blocked cutovers.
+- No commit, push, rebuild, or config activation unless requested.
 
 <!-- Sources: https://agentskills.io/specification ; https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices ; https://agentskills.io/skill-creation/evaluating-skills -->

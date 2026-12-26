@@ -9,44 +9,41 @@ description: |
 
 # Testing: Behavior Over Implementation
 
-A useful test specifies an observable outcome and catches a plausible regression. Read the implementation to find setup, boundaries, and failure paths—not to derive the expected result.
+Good test: observable outcome, catches a plausible regression.
 
-## Core Contract
+## Rules
 
-1. **Derive expectations from the contract.** Use the specification, types, documentation, or user requirement; do not copy incidental implementation behavior into assertions.
-2. **Prefer real collaborators.** Mock only external or nondeterministic boundaries when direct use would be slow, unreliable, or unsafe. Do not mock internal call chains.
-3. **Test through the public or user-facing interface.** Test an internal unit directly only when it has a meaningful isolated contract that is impractical to reach otherwise.
-4. **Do not delete or weaken a failing test merely to make the suite green.** Update it only when the observable contract intentionally changed, and make that reason explicit.
-5. **Add only materially distinct cases.** One test can cover a changed contract; add boundaries, errors, or state transitions only when they expose another plausible failure.
-6. **Assert a meaningful outcome.** Use an explicit assertion or a framework-observed success or failure condition.
+1. **Expectations come from the contract:** spec, types, docs, user requirement. Read the implementation only for setup, boundaries, and failure paths. Never copy incidental behavior into assertions.
+2. **Real collaborators first.** Mock only external or nondeterministic boundaries that are slow, unreliable, or unsafe. Never mock internal call chains.
+3. **Test the public interface.** Internal unit only when it has its own contract that is impractical to reach otherwise.
+4. **Never delete or weaken a failing test just to get green.** Update only when the contract intentionally changed. State the reason.
+5. **Only distinct cases.** Each must expose another plausible failure. One test can be enough.
+6. **Assert a meaningful outcome:** explicit assertion or framework-observed success or failure.
 
-## Decide What to Cover
+## What to cover
 
-1. State the observable contract and who observes it.
-2. Name the smallest plausible regression worth preventing.
-3. Choose the lowest layer that can observe that outcome: a unit for isolated logic, an integration test for a boundary, and E2E only for a critical user journey.
-4. Prioritize distinct risks in this order: boundaries, errors, state transitions, equivalence classes, then the happy path. For a bug fix, add the smallest observable regression test that would have failed before the fix.
-5. Skip dedicated tests for language or framework internals, third-party correctness, and trivial getters, setters, constructors, or delegation unless local behavior changes the contract.
+- Name the contract, who observes it, and the smallest regression worth preventing.
+- Lowest layer that sees the outcome. Unit: isolated logic. Integration: boundary. E2E: critical user journey only.
+- Priority: boundaries, errors, state transitions, equivalence classes, happy path.
+- Bug fix: smallest test that would have failed before the fix.
+- Skip language or framework internals, third-party correctness, trivial getters, setters, constructors, and delegation, unless local behavior changes the contract.
 
-## Smallest Useful Workflow
+## Workflow
 
-1. Write the expected behavior from the contract and the test that would expose the regression.
-2. If the contract is clear, write the test first, run it, and confirm a clear failure. When testing after implementation, still derive the expectation independently.
-3. Make the minimum implementation change needed for the test to pass; refactor only while it remains green.
-4. Run the narrowest relevant test or exercise the changed surface, then stop when the contract is defended.
+- Clear contract: write test first, run it, confirm a clear failure.
+- Test after implementation: still derive the expectation independently.
+- Run the narrowest relevant test. Stop when the contract is defended.
 
-## Finish Checklist
+## Check
 
-- Would removing the relevant guard, transition, or comparison make the test fail?
-- Would a hardcoded answer make it pass? If so, broaden the observable scenario.
-- Would an internal refactor break it? If so, remove implementation coupling.
-- Does its name state the expected behavior and can its failure be explained in one sentence?
-- Does every mock isolate a true external or nondeterministic boundary?
+- Remove the guard, transition, or comparison: does the test fail?
+- Hardcoded answer passes? Broaden the scenario.
+- Name states expected behavior? Failure explainable in one sentence?
 
-## Details When Needed
+## References
 
-- [Test selection and coverage](references/test-design.md) — behavior categories and choosing a test level.
-- [Anti-pattern catalogue](references/anti-patterns.md) — symptoms and repairs for weak tests.
-- [Techniques and language recipes](references/techniques.md) — TDD caveats, property testing, Rust, Python, and TypeScript/JavaScript.
-- [Worked examples](references/examples.md) — contract-first cart and parameterized executable-detection tests.
-- [Background and sources](references/background.md) — rationale, research, and further reading.
+- [Test selection and coverage](references/test-design.md)
+- [Anti-patterns and repairs](references/anti-patterns.md)
+- [Techniques](references/techniques.md): TDD caveats, property testing, Rust, Python, TypeScript/JavaScript
+- [Worked examples](references/examples.md)
+- [Background and sources](references/background.md)

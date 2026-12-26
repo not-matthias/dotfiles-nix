@@ -6,21 +6,19 @@ license: MIT
 
 # Nix package creation and debugging
 
-Use this skill when adding or updating a package under `pkgs/`, wiring it into the dotfiles overlay or a host, debugging evaluation/build failures, or packaging an AppImage or other prebuilt artifact.
-
 ## Choose the workflow
 
-Start by inspecting the real source or release (`file`, `tar tzf`, `ldd`, and `objdump -p`). Do not infer an artifact's layout or dependencies.
+Inspect the real source or release first: `file`, `tar tzf`, `ldd`, `objdump -p`. Never guess layout or dependencies.
 
-- **Raw ELF, flat tarball, Bun executable, AppImage, Qt GUI, or a source tree that needs writable user state:** follow [references/prebuilt-artifacts.md](references/prebuilt-artifacts.md).
-- **A prebuilt ELF fails at runtime after `patchELF`:** follow [references/elf-rpath.md](references/elf-rpath.md), especially for `dlopen`-loaded libraries.
-- **Normal source package:** use the generic derivation and wiring workflow below.
+- **Raw ELF, flat tarball, Bun executable, AppImage, Qt GUI, or source tree needing writable user state:** [references/prebuilt-artifacts.md](references/prebuilt-artifacts.md).
+- **Prebuilt ELF fails at runtime after `patchELF`, especially `dlopen`-loaded libraries:** [references/elf-rpath.md](references/elf-rpath.md)
+- **Normal source package:** workflow below
 
-The prebuilt references describe immutable packages installed in the Nix store. Do not silently substitute them for mutable self-updating foreign binaries or a `nix-ld` workflow.
+Prebuilt references cover immutable store packages only. Do not silently substitute them for self-updating foreign binaries or a `nix-ld` workflow.
 
 ## Rapid prototyping
 
-Try dependencies and dynamic linking before writing a full derivation:
+Before writing a full derivation:
 
 ```bash
 nix-shell -p openssl pkg-config gnumake
@@ -28,11 +26,11 @@ nix-shell -p ldd --run "ldd ./my-binary"
 nix-shell -p nix-init --run "nix-init https://github.com/user/repo"
 ```
 
-`nix-init` is a starting point, not a substitute for checking the generated fetcher, metadata, install layout, and runtime dependencies.
+`nix-init` output is a draft. Check fetcher, metadata, install layout, runtime dependencies.
 
 ## Generic source package
 
-Create `pkgs/<name>.nix` (or `pkgs/<name>/default.nix`) with a real version, source hash, build inputs, and metadata:
+`pkgs/<name>.nix` or `pkgs/<name>/default.nix`:
 
 ```nix
 {lib, stdenv, fetchFromGitHub, cmake, ...}:
@@ -56,30 +54,33 @@ stdenv.mkDerivation rec {
 }
 ```
 
-For a URL/tarball package, use `fetchurl` and install the actual program under `$out/bin`. For an AppImage, use the extraction and desktop-entry procedure in the reference rather than guessing filenames.
+- URL or tarball: `fetchurl`, install the program under `$out/bin`.
+- AppImage: follow extraction and desktop-entry steps in the reference. Do not guess filenames.
 
 ## Hashes and version updates
 
-For a release asset:
+Release asset:
 
 ```bash
 curl -fsSL -o /tmp/artifact.tar.gz <release-url>
 nix hash file /tmp/artifact.tar.gz
 ```
 
-For an unpacked GitHub source archive:
+Unpacked GitHub source archive:
 
 ```bash
 nix-prefetch-url --unpack <url> | xargs -I{} nix hash to-sri --type sha256 {}
 ```
 
-A placeholder SRI hash can be used while drafting; copy Nix's reported hash from the mismatch. Prefer a published checksum when available.
-
-Before updating an existing package, inspect upstream changes. Electron applications may need a new `electron_NN`; removed build dependencies require removing their hooks and inputs; changed source paths require updating `substituteInPlace` targets.
+- Drafting: use a placeholder SRI hash, copy the real one from Nix's mismatch error. Prefer a published checksum.
+- Updating: inspect upstream changes first.
+  - Electron app: may need new `electron_NN`.
+  - Build dependency removed: remove its hooks and inputs.
+  - Source path changed: update `substituteInPlace` targets.
 
 ## Overlay and host installation
 
-Register the package in `modules/overlays/pkgs.nix`:
+Register in `modules/overlays/pkgs.nix`:
 
 ```nix
 (_self: super: {
@@ -88,7 +89,7 @@ Register the package in `modules/overlays/pkgs.nix`:
 })
 ```
 
-Then install it explicitly:
+Then install:
 
 ```nix
 home.packages = with pkgs; [my-app];
@@ -96,35 +97,33 @@ home.packages = with pkgs; [my-app];
 environment.systemPackages = with pkgs; [my-app];
 ```
 
-The overlay alone does not install a package or create a top-level flake output. A new `pkgs/<name>.nix` must be staged before flakes can see it; already tracked dirty edits remain visible.
+- Overlay alone installs nothing and creates no flake output.
+- Stage new `pkgs/<name>.nix` files, else flakes cannot see them. Dirty edits to tracked files are visible.
 
 ## Debugging
 
-Evaluation failures happen before a build:
+Evaluation failures:
 
 ```bash
 sudo nixos-rebuild build --flake .#framework --show-trace
 sudo nixos-rebuild build --flake .#framework --option eval-cache false
 ```
 
-Common causes:
-
 - `attribute 'X' missing`: check overlay registration and `callPackage` arguments.
 - `infinite recursion`: use `super`, not `self`, in the overlay.
 - `cannot coerce X to string`: check the value's type and string context.
 
-For a package-only build, use an explicit `callPackage` expression rather than `nix build -f` for derivations with arguments:
+Package-only build. `nix build -f` does not work for derivations with arguments:
 
 ```bash
 nix build --impure --expr \
   'let pkgs = import <nixpkgs> {}; in pkgs.callPackage ./pkgs/<name>.nix {}'
 ```
 
-Missing libraries belong in `buildInputs`; missing build tools belong in `nativeBuildInputs`. For an ELF whose RPATH is broken after fixup, use [references/elf-rpath.md](references/elf-rpath.md) rather than adding arbitrary `LD_LIBRARY_PATH`.
+- Missing library: `buildInputs`. Missing build tool: `nativeBuildInputs`.
+- Broken RPATH after fixup: [references/elf-rpath.md](references/elf-rpath.md), not arbitrary `LD_LIBRARY_PATH`.
 
 ## Unstable packages
-
-Use an explicitly provided unstable package set in modules:
 
 ```nix
 {pkgs-unstable, ...}: {
@@ -134,8 +133,8 @@ Use an explicitly provided unstable package set in modules:
 
 ## Completion checklist
 
-- [ ] Source layout, link dependencies, and license were inspected.
-- [ ] `pkgs/<name>.nix` has a real hash and `meta.mainProgram` where applicable.
-- [ ] Overlay entry points to the package.
-- [ ] Package is present in `home.packages` or `environment.systemPackages`.
-- [ ] Prebuilt-specific handling follows the applicable reference.
+- [ ] Source layout, link dependencies, license inspected
+- [ ] `pkgs/<name>.nix` has real hash, and `meta.mainProgram` where applicable
+- [ ] Overlay entry points to package
+- [ ] Package in `home.packages` or `environment.systemPackages`
+- [ ] Prebuilt handling follows its reference

@@ -5,24 +5,24 @@ description: Austrian rail travel planner (ÖBB Scotty). Use when planning train
 
 # ÖBB Scotty API
 
-Query Austria's public transport for trip planning, station departures, and service alerts via the HAFAS mgate API.
-
-## Quick Reference
-
-| Method | Purpose |
-|--------|---------|
-| `LocMatch` | Search for stations/stops by name |
-| `TripSearch` | Plan a journey between two locations |
-| `StationBoard` | Get departures/arrivals at a station |
-| `HimSearch` | Get service alerts and disruptions |
+Austrian public transport via HAFAS mgate API.
 
 **Base URL:** `https://fahrplan.oebb.at/bin/mgate.exe`
 
----
+Methods:
+- `LocMatch`: search stations/stops, addresses, POIs by name
+- `TripSearch`: plan journey between two locations
+- `StationBoard`: departures/arrivals at a station
+- `HimSearch`: service alerts, disruptions
+
+Formats, all requests and responses:
+- Dates: `YYYYMMDD`
+- Times: `HHMMSS` (`080000` = 08:00:00)
+- Durations: `HHMMSS` (`025200` = 2h 52m)
 
 ## Authentication
 
-All requests require these headers in the JSON body:
+Required in JSON body of every request:
 
 ```json
 {
@@ -36,11 +36,7 @@ All requests require these headers in the JSON body:
 }
 ```
 
----
-
 ## 1. Location Search (`LocMatch`)
-
-Search for stations, stops, addresses, or POIs by name.
 
 ### Request
 
@@ -59,7 +55,7 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
   }'
 ```
 
-### Response Structure
+### Response
 
 ```json
 {
@@ -80,29 +76,13 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
 }
 ```
 
-### Location Types
-
-| Type | Description |
-|------|-------------|
-| `S` | Station/Stop |
-| `A` | Address |
-| `P` | POI (Point of Interest) |
-
-### Key Fields
-
-| Field | Description |
-|-------|-------------|
-| `lid` | Location ID string (use in TripSearch) |
-| `extId` | External station ID |
-| `name` | Station name |
-| `crd.x/y` | Coordinates (x=lon, y=lat, scaled by 10^6) |
-| `pCls` | Product class bitmask |
-
----
+- `type`: `S` station/stop, `A` address, `P` POI
+- `lid`: location ID string, use in TripSearch
+- `extId`: external station ID
+- `crd.x/y`: x=lon, y=lat, scaled by 10^6
+- `pCls`: product class bitmask
 
 ## 2. Trip Search (`TripSearch`)
-
-Plan a journey between two locations.
 
 ### Request
 
@@ -131,37 +111,31 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
   }'
 ```
 
-### Parameters
-
-| Param | Description |
-|-------|-------------|
-| `depLocL` | Departure location(s) - use `lid` from LocMatch |
-| `arrLocL` | Arrival location(s) |
-| `outDate` | Departure date (YYYYMMDD) |
-| `outTime` | Departure time (HHMMSS) |
-| `outFrwd` | `true` = search forward, `false` = search backward |
-| `numF` | Number of connections to return |
-| `jnyFltrL` | Product filter (see below) |
-| `getPasslist` | Include intermediate stops |
+- `depLocL` / `arrLocL`: departure / arrival location(s), `lid` from LocMatch
+- `outDate`, `outTime`: departure date, time
+- `outFrwd`: `true` = search forward, `false` = backward
+- `numF`: number of connections to return
+- `jnyFltrL`: product filter, `value` per table below
+- `getPasslist`: include intermediate stops
 
 ### Product Filter Values
 
-| Bit | Value | Product |
-|-----|-------|---------|
-| 0 | 1 | ICE/RJX (High-speed) |
-| 1 | 2 | IC/EC (InterCity) |
-| 2 | 4 | NJ (Night trains) |
-| 3 | 8 | D/EN (Express) |
-| 4 | 16 | REX/R (Regional Express) |
-| 5 | 32 | S-Bahn |
-| 6 | 64 | Bus |
-| 7 | 128 | Ferry |
-| 8 | 256 | U-Bahn |
-| 9 | 512 | Tram |
+`1023` = all products; otherwise sum values.
 
-Use `1023` for all products, or sum specific bits.
+| Value | Product |
+|---|---|
+| 1 | ICE/RJX (high-speed) |
+| 2 | IC/EC (InterCity) |
+| 4 | NJ (night trains) |
+| 8 | D/EN (express) |
+| 16 | REX/R (regional express) |
+| 32 | S-Bahn |
+| 64 | Bus |
+| 128 | Ferry |
+| 256 | U-Bahn |
+| 512 | Tram |
 
-### Response Structure
+### Response
 
 ```json
 {
@@ -197,28 +171,17 @@ Use `1023` for all products, or sum specific bits.
 }
 ```
 
-### Key Connection Fields
-
-| Field | Description |
-|-------|-------------|
-| `dur` | Duration (HHMMSS) |
-| `chg` | Number of changes |
-| `dTimeS` | Scheduled departure |
-| `dTimeR` | Real-time departure (if available) |
-| `aTimeS` | Scheduled arrival |
-| `aTimeR` | Real-time arrival (if available) |
-| `dPltfS.txt` | Departure platform |
-| `aPltfS.txt` | Arrival platform |
-| `secL` | Journey sections (legs) |
-| `secL[].jny.prodX` | Index into `common.prodL[]` for train name |
-
-### Understanding prodX (Product Index)
-
-**Important:** The `prodX` field in journey sections is an index into the `common.prodL[]` array, NOT the train name itself. To get the actual train name (e.g., "S7", "RJX 662"), you must look up `common.prodL[prodX].name`.
+- `dur`: duration
+- `chg`: number of changes
+- `dTimeS` / `aTimeS`: scheduled departure / arrival
+- `dTimeR` / `aTimeR`: real-time departure / arrival, if available
+- `dPltfS.txt` / `aPltfS.txt`: departure / arrival platform
+- `secL`: journey sections (legs)
+- `secL[].jny.prodX`: index into `common.prodL[]`, NOT the train name. MUST look up `common.prodL[prodX].name` for the train name (e.g. "S7", "RJX 662").
 
 ### Extracting Trip Summaries with jq
 
-The raw TripSearch response is very verbose. Use this jq filter to extract a concise summary with resolved train names:
+Raw TripSearch response very verbose; use this filter for a concise summary with resolved train names:
 
 ```bash
 curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
@@ -259,11 +222,7 @@ Example output:
 ]
 ```
 
----
-
 ## 3. Station Board (`StationBoard`)
-
-Get departures or arrivals at a station.
 
 ### Request
 
@@ -288,17 +247,11 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
   }'
 ```
 
-### Parameters
+- `stbLoc`: station location
+- `type`: `DEP` (departures) or `ARR` (arrivals)
+- `maxJny`: max number of journeys
 
-| Param | Description |
-|-------|-------------|
-| `stbLoc` | Station location |
-| `date` | Date (YYYYMMDD) |
-| `time` | Time (HHMMSS) |
-| `type` | `DEP` (departures) or `ARR` (arrivals) |
-| `maxJny` | Maximum number of journeys |
-
-### Response Structure
+### Response
 
 ```json
 {
@@ -324,11 +277,9 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
 }
 ```
 
----
-
 ## 4. Service Alerts (`HimSearch`)
 
-Get current disruptions and service information.
+Current disruptions and service information.
 
 ### Request
 
@@ -350,7 +301,7 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
   }'
 ```
 
-### Response Structure
+### Response
 
 ```json
 {
@@ -369,32 +320,18 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
 }
 ```
 
----
+## Common Station IDs (`extId`)
 
-## Common Station IDs
-
-| Station | extId |
-|---------|-------|
-| Wien Hbf | 8103000 |
-| Wien Meidling | 8100514 |
-| Wien Westbahnhof | 8101003 |
-| Salzburg Hbf | 8100002 |
-| Linz Hbf | 8100013 |
-| Graz Hbf | 8100173 |
-| Innsbruck Hbf | 8100108 |
-| Klagenfurt Hbf | 8100085 |
-| St. Pölten Hbf | 8100008 |
-| Wr. Neustadt Hbf | 8100516 |
-
----
-
-## Time Format
-
-- Dates: `YYYYMMDD` (e.g., `20260109`)
-- Times: `HHMMSS` (e.g., `080000` = 08:00:00)
-- Duration: `HHMMSS` (e.g., `025200` = 2h 52m)
-
----
+- Wien Hbf: 8103000
+- Wien Meidling: 8100514
+- Wien Westbahnhof: 8101003
+- Salzburg Hbf: 8100002
+- Linz Hbf: 8100013
+- Graz Hbf: 8100173
+- Innsbruck Hbf: 8100108
+- Klagenfurt Hbf: 8100085
+- St. Pölten Hbf: 8100008
+- Wr. Neustadt Hbf: 8100516
 
 ## Error Handling
 
@@ -409,23 +346,8 @@ Check `err` field in response:
 }
 ```
 
----
+## Product Classes (`cls` values)
 
-## Product Classes (cls values)
-
-| cls | Product |
-|-----|---------|
-| 1 | ICE/RJX |
-| 2 | IC/EC |
-| 4 | Night trains |
-| 8 | NJ/EN |
-| 16 | REX/Regional |
-| 32 | S-Bahn |
-| 64 | Bus |
-| 128 | Ferry |
-| 256 | U-Bahn |
-| 512 | Tram |
-| 1024 | On-demand |
-| 2048 | Other |
+Same as Product Filter Values, except 4 = Night trains, 8 = NJ/EN, 16 = REX/Regional. Additional: 1024 = On-demand, 2048 = Other.
 
 <!-- Source: https://github.com/mitsuhiko/agent-stuff/tree/main/skills/oebb-scotty -->

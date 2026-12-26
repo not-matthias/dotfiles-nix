@@ -5,25 +5,27 @@ description: "Keep code simple, local, and low-churn when writing, reviewing, or
 
 # Code Style
 
-## Read the applicable guidance
+## Also read
 
-- Only when explicitly asked to apply or review the user's Rust style, also read [Rust preferences](references/rust-style.md). Do not impose them on other languages.
-- For Nix, also read [Nix style](references/nix.md).
-- When writing or reviewing tests, use [Testing](skill://testing).
+- Nix: [Nix style](references/nix.md)
+- Tests: [Testing](skill://testing)
+- Rust: [Rust preferences](references/rust-style.md), only when user explicitly asks for their Rust style. Never impose on other languages.
 
-## Scope and precedence
+## Precedence
 
-Correctness, safety, ownership, and required verification constrain every change. Within those constraints, follow the user's task scope and repository instructions, formatter/lint configuration, and nearby conventions before personal preferences. Do not copy an incorrect pattern merely for consistency.
-
-Inspect the named or changed code and enough adjacent code to understand its conventions. Keep changes within the requested scope and leave formatting to the project formatter.
+1. Correctness, safety, ownership, required verification
+2. Task scope and repo instructions
+3. Formatter and lint config
+4. Nearby conventions, but never copy an incorrect pattern
+5. Personal preferences
 
 ## Keep changes focused
 
-- Make the smallest complete change that solves the requested problem.
-  Correctness matters more than minimizing changed lines.
-- Reuse existing patterns and helpers; avoid speculative abstractions.
-- Avoid unrelated cleanup, renaming, reformatting, and file moves.
-- Remove code made obsolete by the change and update all affected callers.
+- Read adjacent code first. Learn its conventions.
+- Smallest complete change. Correctness beats fewer lines.
+- Reuse existing patterns and helpers. No speculative abstractions.
+- No unrelated cleanup, renames, reformatting, or file moves.
+- Remove code the change made obsolete. Update all affected callers.
 
 ## Cognitive load
 
@@ -33,32 +35,36 @@ Original author: Artem Zakirullin
 License: Creative Commons Attribution 4.0 International
 -->
 
-Reduce the facts a maintainer must remember to understand the code. Remove complexity introduced by structure, not complexity inherent in the problem. Understand inputs, outputs, side effects, error paths, and invariants before simplifying.
+Fewer facts to remember. Remove structural complexity, not complexity of the problem itself.
 
-- **Locality:** Keep decisions near the data they depend on. Do not scatter state transitions and call-order requirements across files or hide behavior behind wrappers, inheritance, middleware, or macros.
-- **Constants:** Declare a constant in the narrowest scope that uses it; one used by a single function belongs inside that function. Keep it at module level only for a strong reason, e.g. other code or tests use it, or the language cannot declare it locally.
-- **Control flow:** Prefer guards and one visible happy path. Name complex conditions by their intent. Prefer explicit, debuggable code over one-liners that compress state changes or error handling.
-- **Failures:** Handle cases that can occur; do not silently ignore errors or invent speculative error handling.
-- **Abstractions:** Add a helper, class, trait, interface, or module only when it removes more cognitive load than it adds. Avoid vague `Manager`, `Processor`, `Handler`, or `Factory` layers, one-line wrappers, and boolean parameters that change a function's mode.
-- **Duplication:** Keep short, local duplication when the shared concept is not stable or a helper would require cross-file navigation, vague names, or boolean parameters. Abstract when the repeated behavior is a real domain concept and call sites become easier to read, not before a second real use case is understood.
-- **Comments:** Keep comments about external constraints, non-obvious invariants, why a tempting alternative is wrong, or an overview the local code cannot convey. Do not narrate syntax or the feature, caller, or task that prompted a change. Match the surrounding comment density. Use an ASCII diagram when it clarifies a mechanism. Add struct field doc comments only on complex types, not trivial fields.
+- **Before simplifying:** understand inputs, outputs, side effects, error paths, invariants.
+- **Locality:** decisions near their data. No state transitions or call-order rules scattered across files. No behavior hidden in wrappers, inheritance, middleware, or macros.
+- **Constants:** narrowest scope. Used by one function: declare inside it. Module level only for a strong reason: other code or tests use it, or language cannot declare it locally.
+- **Control flow:** guards, one visible happy path. Name complex conditions by intent. No one-liners that compress state changes or error handling.
+- **Failures:** handle cases that can occur. Never silently ignore errors. No speculative error handling.
+- **Abstractions:** add only when they remove more load than they add. Avoid vague `Manager`, `Processor`, `Handler`, `Factory` layers, one-line wrappers, mode-changing boolean parameters.
+- **Duplication:** keep it when short and local, and a helper would need cross-file navigation, vague names, or boolean parameters. Abstract only a real domain concept with a second real use case and clearer call sites.
+- **Comments, keep:** external constraints, non-obvious invariants, why a tempting alternative is wrong, overview the code cannot convey.
+- **Comments, avoid:** narrating syntax, feature, caller, or task. Field docs on trivial struct fields.
+- **Comments, style:** match surrounding density. ASCII diagram when it clarifies a mechanism.
 
 ## Unsolicited style changes
 
-These boundaries govern additional style cleanup, not changes needed to implement an explicitly requested feature, fix, or migration.
+Applies to extra cleanup, not to changes the requested work needs.
 
-Auto-apply only local, private, behavior-preserving simplifications. Propose rather than apply additional cleanup that affects:
+- Auto-apply only local, private, behavior-preserving simplifications.
+- Equivalence uncertain: do not apply, explain why.
+- Review, proposal, or no-edit request: no mutations.
 
-- public APIs, visibility, module moves, cross-file contracts, or broad renames;
-- errors, logging, retries, test contracts, or observable behavior;
-- ownership, lifetimes, drop timing, allocation, concurrency, or performance;
-- unsafe code, FFI/ABI layout, or platform and safety invariants.
+Propose, never auto-apply, when cleanup affects:
 
-If equivalence is uncertain, leave the cleanup unapplied and explain why. A request for review, proposals, or no edits does not authorize mutations.
+- public APIs, visibility, module moves, cross-file contracts, broad renames
+- errors, logging, retries, test contracts, observable behavior
+- ownership, lifetimes, drop timing, allocation, concurrency, performance
+- unsafe code, FFI/ABI layout, platform and safety invariants
 
-## Workflow
+## Finish
 
-1. Establish the local convention and affected behavior.
-2. Apply the relevant guidance within the task's authorization. For an explicit style pass, first show a concise ranked patch preview with the reason for each change.
-3. Exercise the changed path using the narrowest relevant verification.
-4. Report meaningful changes, checks actually run, and recommendations left unapplied. If no material change is warranted, say so.
+- Explicit style pass: first show ranked patch preview with reasons.
+- Verify changed path with the narrowest relevant check.
+- Report changes, checks actually run, and recommendations not applied. Nothing worth changing: say so.

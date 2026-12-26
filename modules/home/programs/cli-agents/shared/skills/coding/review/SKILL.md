@@ -12,52 +12,53 @@ Sources:
 
 # Review
 
-Review only what the patch introduces. Read full files around each hunk. Skip lock files, generated code, snapshots, build output. 
-Load [Code Style](skill://code-style) if needed and follow its applicability and precedence rules.
+- Only what the patch introduces. Read full files around each hunk.
+- Skip lock files, generated code, snapshots, build output.
+- Load [Code Style](skill://code-style) if needed. Follow its precedence rules.
 
 ## Get the diff
 
-- Uncommitted: `git diff` and `git diff --cached` (both staged and unstaged).
-- Branch (PR-style): `git diff <base>...HEAD` (merge base, so base-only commits are excluded).
-- Commit: `git show <sha>`.
-- GitHub PR: `gh pr diff <number>`; don't assume the local checkout matches the PR.
+- Uncommitted: `git diff` and `git diff --cached`
+- Branch: `git diff <base>...HEAD` (merge base, excludes base-only commits)
+- Commit: `git show <sha>`
+- GitHub PR: `gh pr diff <number>`. Local checkout may not match the PR.
 
-## Large diffs: run in parallel
+## Large diffs
 
-Review alone under ~500 changed lines. Above that, use one reviewer per ~500 lines, capped around 8; past that, suggest splitting the PR.
+- Under ~500 changed lines: review alone.
+- Above: one parallel reviewer per ~500 lines, max ~8. Past that, suggest splitting the PR.
+- Group by locality: same module, or a type with its consumers.
+- Give each reviewer: file list, this skill, `code-style`, diff command, output format. Inline the diff only when small (<50k chars, ≤20 files).
+- Reviewers are read-only.
+- Lead: drop duplicates and anything not confirmed by reading code. Merge into one ranked list.
 
-- Group files by locality (same module/directory, a type and its consumers) so each reviewer sees related code together.
-- Give each reviewer its file list, this skill, `code-style`, and the diff command; only inline the diff when it is small (<50k chars, ≤20 files).
-- Reviewers stay read-only and return findings in the output format below.
-- As lead: drop duplicates and anything you can't confirm by reading the code, then merge into one ranked list.
+## Report only findings that are
 
-## Report a finding only if
-
-- Concrete: points at specific lines and a real code path; no speculation.
-- Actionable: a discrete fix, not "consider improving X".
+- Concrete: specific lines, real code path, no speculation.
+- Actionable: discrete fix, not "consider improving X".
 - Unintentional: not a deliberate design choice.
 - Introduced by the patch: not pre-existing.
-- Proportionate: demands no rigor absent elsewhere in the codebase.
+- Proportionate: no rigor absent elsewhere in the codebase.
 
 ## LLM failure modes
 
-- Band-aid fix: guard/try-catch/null-check at the symptom instead of the root cause.
+- Band-aid: guard, try-catch, or null-check at symptom, not root cause.
 - Swallowed errors, silent defaults, fake fallbacks (`unwrap_or_default`, `catch {}`, `|| true`).
-- Hallucinated or outdated APIs, flags, options, crate/package versions.
-- Type escape hatches to silence the compiler (`any`, `as`, `@ts-ignore`, `.clone()` to dodge borrowck, needless `unsafe`).
-- Speculative abstraction: traits/factories/config for a single use.
-- Second convention: new helper/pattern where one already exists in the repo.
-- Half-done cutover: compat shims, aliases, re-exports, dead code, stale callers left behind.
-- Stubs, `TODO`, placeholder values, or partial features presented as done.
-- Unrelated churn: reformatting, renames, drive-by edits outside the task.
-- New variant/event/message not handled at the consumer (switch, router, match). The consumer is often outside the diff; read it.
-- Mirror tests: tests asserting implementation, mocks echoing, or tautologies.
+- Hallucinated or outdated APIs, flags, options, versions.
+- Type escape hatches (`any`, `as`, `@ts-ignore`, `.clone()` to dodge borrowck, needless `unsafe`).
+- Speculative abstraction: traits, factories, config for a single use.
+- Second convention where the repo already has one.
+- Half-done cutover: shims, aliases, re-exports, dead code, stale callers.
+- Stubs, `TODO`, placeholders, partial features presented as done.
+- Unrelated churn: reformatting, renames, drive-by edits.
+- New variant, event, or message not handled at consumer. Consumer is often outside the diff: read it.
+- Mirror tests: assert implementation, echo mocks, tautologies.
 
 ## Output
 
-Findings ordered by priority:
+Order by priority:
 
 - `P0` blocks merge (data loss, security, broken build) · `P1` fix now · `P2` should fix · `P3` nit
-- `[P1] path:line — imperative title` + one line: problem, trigger, fix. Keep the line range small (≤10 lines) and inside the diff.
+- `[P1] path:line — imperative title` + one line: problem, trigger, fix. Line range ≤10 lines, inside the diff.
 
-End with a one-line verdict. If nothing is worth flagging, say so; don't manufacture findings.
+End with one-line verdict. Nothing worth flagging: say so. Never manufacture findings.

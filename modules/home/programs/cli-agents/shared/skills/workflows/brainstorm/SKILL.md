@@ -5,50 +5,57 @@ description: Interactive brainstorming and planning skill. Use when the user wan
 
 # Brainstorm
 
-Interactive brainstorming skill that turns a vague idea into a concrete, actionable plan through structured questioning.
+Turn a vague idea into a concrete, actionable plan through structured questioning.
+
+## Rules
+
+- **ALWAYS ask through the available structured question tool** (e.g. `ask` or `AskUserQuestion`). NEVER dump questions as plain text.
+- **Every question MUST include concrete suggestions as options**, grounded in project context when possible. NEVER ask a bare open-ended question.
+- **Don't over-ask.** 2-4 rounds, typically 3; already-detailed initial prompt may need only 1-2.
+- **Don't repeat back everything the user said.** Brief summaries between rounds to confirm direction, not exhaustive recaps.
+- **Code previews**: use the question tool's code-preview capability when available; otherwise put concise code in the relevant option descriptions.
+- **Keep the plan concise**, skimmable. Prefer bullets over paragraphs.
 
 ## Workflow
 
 ### Phase 1: Understand the Topic
 
-Read the user's initial prompt carefully. Determine:
-- **Domain**: Is this about code in the current project, a new project, a non-technical idea, or something else?
-- **Clarity level**: How well-defined is the idea already? A one-liner needs more discovery than a detailed brief.
+From the initial prompt, determine:
+- **Domain**: code in current project, new project, non-technical idea, or something else.
+- **Clarity level**: how well-defined the idea already is. One-liner needs more discovery than detailed brief.
 
-If the topic relates to the current codebase, explore relevant files first (architecture, existing patterns, related modules) so your questions are grounded in reality, not generic.
+Topic relates to current codebase: explore relevant files BEFORE asking (architecture, existing patterns, related modules). Questions should reference actual file paths, existing patterns, real constraints.
 
 ### Phase 2: Ask Questions in Adaptive Rounds
 
-Use the available structured question tool (for example, `ask` or `AskUserQuestion`). Each round should have 3-5 questions max; respect the client's per-call question limit and split into multiple calls if needed.
+Max 3-5 questions per round. Respect the client's per-call question limit; split into multiple calls if needed.
 
 #### Round 1: Scope and Goals
-Establish the big picture. Example areas to cover:
-- What is the core goal / problem being solved?
-- Who is this for? (Users, team, self)
-- What does success look like?
-- What's the rough scope? (MVP, full feature, exploration)
-- Are there any hard constraints? (Tech stack, timeline, budget, compatibility)
+Establish the big picture. Example areas:
+- Core goal / problem being solved
+- Audience (users, team, self)
+- What success looks like
+- Rough scope (MVP, full feature, exploration)
+- Hard constraints (tech stack, timeline, budget, compatibility)
 
 #### Round 2+: Drill Into Gaps
-Based on Round 1 answers, identify areas that need more clarity. Each follow-up round should:
-1. Briefly summarize what's been established so far (1-2 sentences, not a wall of text)
-2. Ask about the gaps that remain
+Each follow-up round:
+1. Summarize what's established so far in 1-2 sentences
+2. Ask about remaining gaps
 
 Common follow-up areas:
-- **Technical approach**: Architecture, data model, API design, storage
-- **Behavior details**: Edge cases, error handling, user flows
-- **Integration**: How does this fit with existing systems/code?
-- **Prioritization**: What's must-have vs nice-to-have?
-- **Non-obvious decisions**: Things the user might not have considered
+- **Technical approach**: architecture, data model, API design, storage
+- **Behavior details**: edge cases, error handling, user flows
+- **Integration**: fit with existing systems/code
+- **Prioritization**: must-have vs nice-to-have
+- **Non-obvious decisions**: things the user might not have considered
 
 Stop asking when:
 - All major decisions are covered
 - Remaining unknowns are implementation details (figure out during coding)
-- You've done 2-4 rounds (avoid fatigue — 3 rounds is typical)
+- 2-4 rounds done (avoid fatigue)
 
-#### Question Quality Guidelines
-
-Every question MUST include concrete suggestions as options. Never ask a bare open-ended question.
+#### Question Quality
 
 **Good**: "Where should we store user preferences?" with options like:
 - SQLite database (simple, local, no server needed)
@@ -57,48 +64,38 @@ Every question MUST include concrete suggestions as options. Never ask a bare op
 
 **Bad**: "How do you want to handle storage?"
 
-When creating options:
+Options:
 - Lead with the recommended option when you have a clear opinion
-- Include 2-4 options per question
-- Each option needs a short label AND a description explaining tradeoffs
-- Use the tool's code-preview capability when it offers one; otherwise include concise code previews in the relevant option descriptions when comparing code approaches, UI layouts, or architecture diagrams
-- There's always an implicit "Other" option, so don't waste a slot on it
+- 2-4 per question, scaled to complexity: simple yes/no: 2; complex architectural choice: 3-4 with tradeoffs
+- Each needs a short label AND a description explaining tradeoffs
+- Include code previews when comparing code approaches, UI layouts, or architecture diagrams
+- "Other" is always implicit; don't waste a slot on it
 
 ### Phase 3: API / Code Design (Code-Related Topics Only)
 
-If the brainstorm is about a software feature, enter an iterative design phase before generating the final plan. Skip this phase entirely for non-code topics.
+Software feature: iterate on design before generating the final plan. Non-code topic: skip this phase entirely.
 
-#### How It Works
+1. **Propose 2-3 design options** via the question tool, each showing concrete code in the project's language.
+2. **User picks and refines**: may pick one, mix parts of several, or say "none of these, try X instead."
+3. **Iterate**: update from feedback, present the revision, ask if anything else needs changing. Repeat until the user is satisfied.
+4. **Lock it in**: approved design becomes part of the plan document.
 
-1. **Propose 2-3 design options** with the available structured question tool. Each option should show concrete code through the tool's preview capability when available, or in its option description otherwise: function signatures, type definitions, data structures, API endpoints, or module interfaces — whatever is most relevant.
+Sketch whatever is most relevant, e.g.:
+- **API endpoints**: route definitions, request/response shapes
+- **Type definitions**: structs, enums, interfaces
+- **Function signatures**: public API surface with argument and return types
+- **Module structure**: which files/modules exist, each one's responsibility
+- **Data model**: schema, relationships, key fields
 
-2. **The user picks and refines.** They might pick one option, mix parts from different options, or say "none of these, try X instead."
-
-3. **Iterate.** Update the design based on feedback, present the revised version. Ask if anything else needs changing. Repeat until the user is satisfied.
-
-4. **Lock it in.** Once approved, the design becomes part of the plan document.
-
-#### What to Show in Previews
-
-Use the structured question tool's code-preview capability, when available, to show actual code; otherwise include the code in the relevant option descriptions. Match the language the project uses.
-
-Examples of what to sketch:
-- **API endpoints**: Route definitions, request/response shapes
-- **Type definitions**: Structs, enums, interfaces
-- **Function signatures**: Public API surface with argument types and return types
-- **Module structure**: Which files/modules exist and what each is responsible for
-- **Data model**: Schema, relationships, key fields
-
-#### Guidelines
-
-- Keep sketches rough — just the shape, not the implementation. No function bodies unless the logic IS the design decision.
-- When options differ meaningfully, highlight what's different in each description. Don't make the user diff code blocks mentally.
-- 1-3 iteration rounds is typical. If it's going past 3, the scope might be too big — suggest splitting.
-- If the user says "looks good" or "let's go with this", stop iterating and move to the plan.
+Guidelines:
+- Keep sketches rough: shape, not implementation. No function bodies unless the logic IS the design decision.
+- When options differ meaningfully, highlight the differences in each description; don't make the user diff code blocks mentally.
+- 1-3 iterations typical. Past 3, scope might be too big: suggest splitting.
+- User says "looks good" or "let's go with this": stop iterating, move to the plan.
 
 ### Phase 4: Generate the Plan
 
-After all rounds (and optional design iteration) are complete, produce a plan document with the following structure:
+After all rounds (and any design iteration), produce a plan document with this structure:
 
 ```markdown
 # [Plan Title]
@@ -135,16 +132,6 @@ Ordered implementation checklist. Each task should be concrete and actionable.
 
 ### Phase 5: Save
 
-Save the plan to `.agents/docs/YYYY-MM-DD-<slug>.md` using today's date and a short kebab-case slug derived from the plan title.
+Save to `.agents/docs/YYYY-MM-DD-<slug>.md`: today's date, short kebab-case slug derived from the plan title.
 
-Tell the user where the file was saved and give a brief summary of the plan.
-
-## Rules
-
-- **Always use the available structured question tool** (for example, `ask` or `AskUserQuestion`) for questions. Never dump questions as plain text.
-- **Always include concrete suggestions** as options. Ground them in the project context when possible.
-- **Don't over-ask.** 2-4 rounds is the sweet spot. If the user's initial prompt is already detailed, you might only need 1-2 rounds.
-- **Don't repeat back everything the user said.** Brief summaries between rounds to confirm direction, not exhaustive recaps.
-- **Adapt the number of options to complexity.** Simple yes/no decisions → 2 options. Complex architectural choices → 3-4 options with tradeoffs.
-- **Explore the codebase first** when the brainstorm is about the current project. Your questions should reference actual file paths, existing patterns, and real constraints.
-- **Keep the plan concise.** A plan that's too long to skim is a plan nobody reads. Prefer bullet points over paragraphs.
+Tell the user where the file was saved, with a brief plan summary.
