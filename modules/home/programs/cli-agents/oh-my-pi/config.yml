@@ -119,7 +119,7 @@ dev:
 modelRoles:
   default: anthropic/claude-opus-5-6:auto
   tiny: anthropic/claude-sonnet-5-6:auto
-  commit: openai-codex/gpt-6-luna
+  commit: anthropic/claude-sonnet-5-6
   task: anthropic/claude-opus-5-6:auto
   smol: anthropic/claude-sonnet-5-6:auto
   advisor: anthropic/claude-sonnet-5-6:auto
@@ -146,10 +146,10 @@ task:
   # agentAdvisor:
   #   task: "on"
   agentModelOverrides:
-    scout: openai-codex/gpt-6-luna:auto
+    scout: anthropic/claude-sonnet-5-6:auto
     solver: openai-codex/gpt-6.2-sol:auto
-    reviewer: openai-codex/gpt-6-luna:auto
-    security-reviewer: openai-codex/gpt-6-luna:auto
+    reviewer: anthropic/claude-opus-5-6:auto
+    security-reviewer: anthropic/claude-opus-5-6:auto
   # Currently disabled, as it can increase the cost. Use orchestrate or workflowz instead
   # eager: preferred
 
@@ -159,8 +159,6 @@ retry:
   # instead of failing the turn at retry.maxDelayMs.
   waitForUsageReset: true
   fallbackChains:
-    openai-codex/gpt-6-luna:
-      - anthropic/claude-sonnet-5-6
     openai-codex/gpt-6.2-sol:
       - anthropic/claude-fable-5-2
       - openai-codex/gpt-6.2-astra
