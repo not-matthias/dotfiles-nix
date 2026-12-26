@@ -1,6 +1,6 @@
 ---
 name: llm-wiki
-description: Build a comprehensive, LLM-friendly Obsidian wiki for any codebase using parallel subagents. Use when the user asks to "document the repository", "build a wiki", "create a knowledge base", "generate docs for the whole project", or wants an LLM-navigable map of a codebase. Produces atomic, interlinked notes with YAML frontmatter, Mermaid diagrams, and a graph-view-ready structure.
+description: "Use when asked to \"document the repository\", \"build a wiki\", \"create a knowledge base\", \"generate docs for the whole project\", or make a codebase easier for an LLM to navigate. Builds an interlinked Obsidian wiki with parallel subagents."
 license: MIT
 context: fork
 ---

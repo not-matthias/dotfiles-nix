@@ -1,6 +1,6 @@
 ---
 name: commit-conventions
-description: "Read this skill before making git commits"
+description: "Use before making any git commit: message format, body, and what never to include."
 ---
 
 <!-- Source: https://github.com/mitsuhiko/agent-stuff/blob/main/skills/commit/SKILL.md -->

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a diff, PR, or commit for correctness and maintainability using code-style guidance. Use when asked to "review", "review this PR/diff/commit", or give a focused pass before merging. Reviews are read-only unless fixes are explicitly requested. For comment cleanup use deslop.
+description: "Use when asked to review a diff, branch, commit, or PR for bugs and maintainability, or for a focused pass before merging. Read-only unless fixes are explicitly requested. For comment cleanup, use deslop."
 ---
 
 <!--

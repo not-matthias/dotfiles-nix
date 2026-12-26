@@ -1,6 +1,6 @@
 ---
 name: personal-notes
-description: "Save notes, ideas, problems, journal entries, and research to the personal Obsidian vault (personal-vault-v3). Use when the user asks to 'save note', 'save to notes', 'write to personal notes', 'save to daily notes', 'note this down', or wants to persist findings/analysis to their personal vault."
+description: "Use when the user asks to 'save note', 'save to notes', 'write to personal notes', 'save to daily notes', 'note this down', or to keep ideas, problems, journal entries, or research in their personal Obsidian vault (personal-vault-v3). Not for CodSpeed work notes."
 license: MIT
 ---
 

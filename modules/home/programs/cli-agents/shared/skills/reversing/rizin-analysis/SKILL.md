@@ -1,6 +1,6 @@
 ---
 name: rizin-analysis
-description: Guide to using Rizin and Radare2 for binary analysis - lookup instructions, functions, basic blocks, and control flow graphs. Use when analyzing binary structure, investigating control flow graphs, disassembling code, or exploring function calls and jumps.
+description: "Use when analyzing or disassembling a binary with Rizin or Radare2 (rizin, r2): functions, basic blocks, control flow graphs, cross-references, and indirect jumps."
 license: MIT
 ---
 # Rizin/Radare2 Binary Analysis

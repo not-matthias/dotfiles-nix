@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: Interactive brainstorming and planning skill. Use when the user wants to brainstorm, plan, spec out, or think through an idea — whether it's a software feature, a project, a business idea, or anything else. Triggers on /brainstorm, "let's brainstorm", "help me plan", "spec this out", "I want to build X but not sure how", "help me think through", "design X with me". Asks structured questions in adaptive rounds, explores the codebase when relevant, and produces a plan with task breakdown saved to .agents/docs/.
+description: "Use when the user wants to brainstorm, plan, spec out, or think through an idea before building it, software or not. Triggers on /brainstorm, \"let's brainstorm\", \"help me plan\", \"spec this out\", \"I want to build X but not sure how\", \"help me think through\", \"design X with me\". Asks questions in rounds, then saves a plan."
 ---
 
 # Brainstorm

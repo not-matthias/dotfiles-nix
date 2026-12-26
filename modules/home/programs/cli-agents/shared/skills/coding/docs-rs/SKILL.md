@@ -1,6 +1,6 @@
 ---
 name: docs-rs
-description: "Use to look up Rust crate docs from crates.io/docs.rs: search crates, crate overview, item signatures and docs, trait/struct/enum members."
+description: "Use when looking up Rust crate documentation or APIs on docs.rs or crates.io: finding crates, item signatures and docs, or the methods, fields, and variants of a type or trait."
 ---
 
 # docs.rs lookup

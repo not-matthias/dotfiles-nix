@@ -1,6 +1,6 @@
 ---
 name: mcporter
-description: Use the mcporter CLI to discover, inspect, call, authenticate, bridge, and generate CLIs or TypeScript clients for Model Context Protocol servers. Use when working with MCP servers from Cursor, Claude Code/Desktop, Codex, Windsurf, OpenCode, VS Code, hosted MCP URLs, or stdio MCP packages, or when deciding which MCPs to add.
+description: "Use when listing, inspecting, calling, authenticating, configuring, or debugging MCP servers from the shell with mcporter, including servers imported from editor configs, hosted MCP URLs, and stdio packages. Also for generating a CLI or TypeScript client from an MCP server, or choosing which MCPs to add."
 license: MIT
 allowed-tools: Bash(npx mcporter:*), Bash(mcporter:*)
 ---

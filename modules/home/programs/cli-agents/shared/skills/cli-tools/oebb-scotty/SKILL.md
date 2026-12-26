@@ -1,6 +1,6 @@
 ---
 name: oebb-scotty
-description: Austrian rail travel planner (ÖBB Scotty). Use when planning train journeys in Austria, checking departures/arrivals at stations, or looking for service disruptions. Covers ÖBB trains, S-Bahn, regional trains, and connections to neighboring countries.
+description: "Use when planning train journeys in Austria or to neighboring countries, or checking ÖBB, S-Bahn, and regional train departures, arrivals, delays, and disruptions (ÖBB Scotty)."
 ---
 
 # ÖBB Scotty API

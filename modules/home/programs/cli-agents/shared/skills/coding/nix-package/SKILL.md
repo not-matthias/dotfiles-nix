@@ -1,6 +1,6 @@
 ---
 name: nix-package
-description: "Creating and debugging Nix packages in dotfiles: fetchers, hashes, overlays, prebuilt artifacts, AppImages, and runtime wrappers."
+description: "Use when adding, updating, or debugging a Nix package in dotfiles-nix: fetchers, hash mismatches, overlays, AppImages, prebuilt binaries, missing libraries or RPATH errors, and runtime wrappers."
 license: MIT
 ---
 

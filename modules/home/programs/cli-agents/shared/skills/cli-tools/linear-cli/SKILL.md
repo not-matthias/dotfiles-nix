@@ -1,7 +1,6 @@
 ---
 name: linear-cli
-description: Use when working with the Linear CLI (`linear`) to browse and manage
-  issues, projects, teams, cycles, labels, documents, and GraphQL queries.
+description: "Use when reading or changing Linear issues (e.g. COD-1234), projects, teams, cycles, labels, or documents with the `linear` CLI, or running Linear GraphQL queries."
 ---
 
 # Linear CLI

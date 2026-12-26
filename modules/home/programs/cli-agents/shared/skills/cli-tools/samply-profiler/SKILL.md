@@ -1,6 +1,6 @@
 ---
 name: samply-profiler
-description: Use when capturing or analyzing samply CPU profiles, Rust tests or benchmarks, Firefox Profiler JSON, JSLB format failures, profiler.firefox.com captures, hot paths, call trees, or offline symbolication.
+description: "Use when recording or analyzing CPU profiles with samply: profiling commands, Rust tests, or benchmarks, finding hot paths, reading Firefox Profiler JSON or profiler.firefox.com captures, or fixing perf_event_paranoid, mmap, JSLB, and symbolication failures."
 license: MIT
 ---
 

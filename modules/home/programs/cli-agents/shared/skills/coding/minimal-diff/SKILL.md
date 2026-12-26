@@ -1,10 +1,6 @@
 ---
 name: minimal-diff
-description: >-
-  Keep a PR or working-tree change as small as the request allows: fixed numbered rules plus a
-  deterministic audit script that flags unrelated hunks, narration comments, speculative
-  symbols, dead leftovers, and low-value tests. Use when preparing a PR, before committing,
-  when asked to "minimize the diff", "keep it surgical", or as the checklist behind deslop.
+description: "Use when asked to \"minimize the diff\" or \"keep it surgical\", or when checking a PR or working tree for changes the request did not need. Runs an audit script for unrelated hunks, narration comments, speculative symbols, leftovers, and low-value tests. For a full cleanup, use deslop."
 ---
 
 # Minimal diff

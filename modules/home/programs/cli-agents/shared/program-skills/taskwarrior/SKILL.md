@@ -1,6 +1,6 @@
 ---
 name: taskwarrior
-description: "Use when creating, organizing, updating, reviewing, or implementing Taskwarrior tasks and projects. Covers project confirmation, concise titles, detailed annotations, dependencies, and picking work to implement."
+description: "Use when adding, organizing, splitting, updating, reviewing, or implementing Taskwarrior tasks and projects with the `task` CLI, including picking what to work on next."
 ---
 
 # Taskwarrior

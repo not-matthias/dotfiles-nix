@@ -1,6 +1,6 @@
 ---
 name: consolidate-skills
-description: Audit, deduplicate, and consolidate first-party agent skills to reduce context size; diagnose discovery or relocate skills when explicitly requested.
+description: "Use when merging, deduplicating, or retiring overlapping agent skills, or when a skill is missing, hidden, the wrong version, or needs relocating. To shorten or rank individual skills, use skill-audit."
 ---
 
 # Consolidate Skills

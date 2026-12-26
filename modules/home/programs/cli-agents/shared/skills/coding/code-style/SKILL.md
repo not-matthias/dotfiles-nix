@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: "Keep code simple, local, and low-churn when writing, reviewing, or refactoring. Use for general code work that benefits from lower cognitive load or a minimal diff. Apply the user's Rust preferences only when the user explicitly asks for their code style or a style pass."
+description: "Use when writing, changing, reviewing, or refactoring code in any language, to keep it simple, local, and low-churn. Includes Nix style, and the user's Rust preferences when they explicitly ask for their code style or a style pass."
 ---
 
 # Code Style
