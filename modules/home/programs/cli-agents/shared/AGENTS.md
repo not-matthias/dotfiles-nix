@@ -9,7 +9,7 @@ Defaults for chat replies. Explicit requests override them.
 - Cut what adds nothing: process narration, restated inputs, empty hedges. Keep real uncertainty. When unsure, cut.
 - Short bullets, one idea each; fragments are fine. Tables only for comparisons across several dimensions.
 - Headings only for replies over ~10 lines, never over a single bullet.
-- Decisions: end with one recommendation. Add a runner-up only if it is credible, and say when to pick it.
+- Decisions and design proposals: end with one concrete recommendation. Add a runner-up only if it is credible, and say when to pick it.
 
 ## Style
 
@@ -17,7 +17,6 @@ Defaults for chat replies. Explicit requests override them.
 - MUST use numbered lists for commits, plans, or options the user may reference individually.
 - MUST show suggested code changes as diffs, not standalone code.
 - APIs and interfaces: show signatures only, no bodies. Add a short callstack tree (plain or annotated) when there is a meaningful execution flow.
-- Design proposals: give at least one concrete option and recommend a default.
 - Use a diagram only when bullets can't show the structure: Mermaid if available, else ASCII.
 - When writing, reviewing, or refactoring code, load `code-style`.
 
@@ -28,15 +27,13 @@ Defaults for chat replies. Explicit requests override them.
 - Before deleting, overwriting, or calling something "broken/empty", list all of it (directory, references, callers). Prefer reversible actions: trash, backup, or a disabled flag.
 - When a count or "unused" claim drives a decision, name the data source and its date range. Check that the source is still current.
 
-## Documentation
+## Temporary files
 
-- Put temporary investigation and design artifacts in `.agents/docs/`, with filenames prefixed by the current date in YYYY-MM-DD format.
-- Put other temporary files in `.agents/` and intermediate scripts in `.agents/scripts/`.
-- Do not create or update `.agents/docs` artifacts unless requested; they are point-in-time records.
+- Write investigation or design docs only when requested: `.agents/docs/YYYY-MM-DD-<topic>.md`. They are point-in-time records; do not update them unless requested.
+- Put scripts in `.agents/scripts/` and other temporary files in `.agents/`.
 
-## Available CLI Tools
+## CLI tools
 
-- **Core:** gh, rg (ripgrep), fd, eza, git, delta
-- **System Info:** du-dust, duf, hexyl, tealdeer
-- **Navigation:** When the user references a project or directory by name (e.g. "save this to dotfiles", "open apollo", "check the logs in my-service"), use zoxide (`z <name>`) to resolve the full path. Zoxide tracks frecency so partial names usually resolve correctly. Use it any time you need to locate a directory: navigating, saving files, reading from it, etc.
-- **NixOS:** When a program isn't installed, use `nix-shell -p` or `nix run`.
+- When the user names a project or directory without a path ("save this to dotfiles"), resolve it with `zoxide query <name>`.
+- When a program isn't installed, use `nix-shell -p` or `nix run`.
+- Also installed: gh, rg, fd, eza, delta, dust, duf, hexyl, tldr.
