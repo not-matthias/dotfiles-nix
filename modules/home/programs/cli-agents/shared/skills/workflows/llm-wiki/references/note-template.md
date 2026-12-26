@@ -4,7 +4,7 @@ Every wiki note MUST follow this format. The YAML frontmatter is required for Ob
 
 ## Full Template
 
-```markdown
+````markdown
 ---
 title: <Note Title>
 type: <architecture | module | concept | guide | reference>
@@ -48,7 +48,7 @@ graph TD
 - Depends on [[other-module]]
 - Consumed by [[another-module]]
 - Related concept: [[concept-note]]
-```
+````
 
 ## Type Values
 
