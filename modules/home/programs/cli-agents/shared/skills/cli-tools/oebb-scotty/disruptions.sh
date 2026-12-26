@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Get current service disruptions and alerts
 # Usage: ./disruptions.sh [max-results]
 #

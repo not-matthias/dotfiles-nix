@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Search for train connections between two stations
 # Usage: ./trip.sh <from-station> <to-station> [date] [time] [num-results]
 #
@@ -83,34 +83,37 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
       "meth":"TripSearch"
     }]
   }' | jq '
+    # Times are [DD]HHMMSS. DD is a day offset, present only after midnight.
+    def days: if length > 6 then (.[:-6] | tonumber) else 0 end;
+    def hm: "\(.[-6:-4]):\(.[-4:-2])" + (if days > 0 then " +\(days)d" else "" end);
     .svcResL[0].res as $res |
     $res.outConL[] | {
       date: .date,
       departure: {
-        time: (.dep.dTimeS | "\(.[0:2]):\(.[2:4])"),
-        timeReal: (if .dep.dTimeR then (.dep.dTimeR | "\(.[0:2]):\(.[2:4])") else null end),
+        time: (.dep.dTimeS | hm),
+        timeReal: (if .dep.dTimeR then (.dep.dTimeR | hm) else null end),
         platform: .dep.dPltfS.txt,
         station: ($res.common.locL[.dep.locX].name)
       },
       arrival: {
-        time: (.arr.aTimeS | "\(.[0:2]):\(.[2:4])"),
-        timeReal: (if .arr.aTimeR then (.arr.aTimeR | "\(.[0:2]):\(.[2:4])") else null end),
+        time: (.arr.aTimeS | hm),
+        timeReal: (if .arr.aTimeR then (.arr.aTimeR | hm) else null end),
         platform: .arr.aPltfS.txt,
         station: ($res.common.locL[.arr.locX].name)
       },
-      duration: (.dur | "\(.[0:2])h \(.[2:4])m"),
+      duration: (.dur | "\(days * 24 + (.[-6:-4] | tonumber))h \(.[-4:-2])m"),
       changes: .chg,
       legs: [.secL[] | select(.type == "JNY") | {
         train: ($res.common.prodL[.jny.prodX].name // "Train"),
         category: ($res.common.prodL[.jny.prodX].prodCtx.catOutL // ""),
         direction: .jny.dirTxt,
         departure: {
-          time: (.dep.dTimeS | "\(.[0:2]):\(.[2:4])"),
+          time: (.dep.dTimeS | hm),
           station: ($res.common.locL[.dep.locX].name),
           platform: .dep.dPltfS.txt
         },
         arrival: {
-          time: (.arr.aTimeS | "\(.[0:2]):\(.[2:4])"),
+          time: (.arr.aTimeS | hm),
           station: ($res.common.locL[.arr.locX].name),
           platform: .arr.aPltfS.txt
         }

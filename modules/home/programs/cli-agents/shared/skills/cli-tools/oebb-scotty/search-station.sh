@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Search ÖBB stations/stops by name
 # Usage: ./search-station.sh <name>
 #

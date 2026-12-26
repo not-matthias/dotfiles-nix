@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Get arrivals at an ÖBB station
 # Usage: ./arrivals.sh <station-name> [date] [time] [max-results]
 #
@@ -60,17 +60,20 @@ curl -s -X POST "https://fahrplan.oebb.at/bin/mgate.exe" \
       "meth":"StationBoard"
     }]
   }' | jq '
+    # Times are [DD]HHMMSS. DD is a day offset, present only after midnight.
+    def days: if length > 6 then (.[:-6] | tonumber) else 0 end;
+    def hm: "\(.[-6:-4]):\(.[-4:-2])" + (if days > 0 then " +\(days)d" else "" end);
+    def mins: days * 1440 + (.[-6:-4] | tonumber) * 60 + (.[-4:-2] | tonumber);
     .svcResL[0].res as $res |
     {
       station: ($res.common.locL[0].name),
       date: "'"$DATE"'",
       arrivals: [
         $res.jnyL[] | {
-          time: (.stbStop.aTimeS | "\(.[0:2]):\(.[2:4])"),
-          timeReal: (if .stbStop.aTimeR then (.stbStop.aTimeR | "\(.[0:2]):\(.[2:4])") else null end),
+          time: (.stbStop.aTimeS | hm),
+          timeReal: (if .stbStop.aTimeR then (.stbStop.aTimeR | hm) else null end),
           delay: (if .stbStop.aTimeR and .stbStop.aTimeS then
-            (((.stbStop.aTimeR[0:2] | tonumber) * 60 + (.stbStop.aTimeR[2:4] | tonumber)) -
-             ((.stbStop.aTimeS[0:2] | tonumber) * 60 + (.stbStop.aTimeS[2:4] | tonumber)))
+            ((.stbStop.aTimeR | mins) - (.stbStop.aTimeS | mins))
           else null end),
           platform: .stbStop.aPltfS.txt,
           train: ($res.common.prodL[.prodX].name // ""),
