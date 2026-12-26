@@ -69,7 +69,7 @@ omp compress FILE -o OUT.md   # isolated agent session, reports dropped claims
 - Try first on first-party skills: `omp compress a.md b.md -i -n 8` (or per file with `-o`).
 - Applies `semantic-compression` skill: re-encode prose, not word deletion. Its built-in density gate keeps the original under ~10% saving.
 - Our threshold for first-party skills: 5% of file bytes. Overrides the ~10% in vendored `semantic-compression`. Under 5%: keep original.
-- NEVER compress frontmatter `description`: retrieval trigger, matched against user phrasing. Verify byte-identical after.
+- NEVER let it touch frontmatter `description`. Verify byte-identical after. Rework by hand, see [Descriptions](#descriptions).
 - Read every reported loss. Restore source/licence comments draft dropped.
 - Code blocks: compare before/after. Compress may turn tables into bullets or drop interactive transcripts. Verify every exact command/flag still present.
 - Compare byte counts and `grep -c '```'` (even, unchanged unless intended).
@@ -82,6 +82,27 @@ omp compress FILE -o OUT.md   # isolated agent session, reports dropped claims
 - Prefer keep list / remove list / check list over prose paragraphs.
 - Drop generic advice strong model already follows when no rule lost. **Report every dropped rule, including merges of reference files.**
 - Delete separate reference file only after moving needed content; fix inbound links.
+
+### Descriptions
+
+Description decides when skill loads. Goal: better matching, not fewer bytes.
+
+- Start with "Use when ..." or "Use before ...". Say when to load, not how skill works.
+- Keep quoted user phrases ("save note", "spec this out"). Redundant wording helps matching.
+- Add what users type or paste: tool names, error strings (`perf_event_paranoid`), example IDs (COD-1234).
+- Cut workflow steps, output format, adjectives.
+- Overlapping skills: name the other one, e.g. "To merge or retire skills, use consolidate-skills."
+- Name only what the body covers. Check after body trims.
+- Too vague: loads too often or never. Compare reads in usage census before and after.
+- Already clear: leave alone. Longer is fine when it adds a real trigger.
+- YAML: double-quote the value, escape inner `"`. Change only `description`.
+
+```yaml
+# Before: describes the skill
+description: "Creating and debugging Nix packages in dotfiles: fetchers, hashes, overlays."
+# After: describes when to load it
+description: "Use when adding, updating, or debugging a Nix package in dotfiles-nix: fetchers, hash mismatches, overlays, missing libraries or RPATH errors."
+```
 
 ## Verify after editing
 
