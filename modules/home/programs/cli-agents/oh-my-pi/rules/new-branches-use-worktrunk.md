@@ -10,8 +10,7 @@ interruptMode: always
 ## Preserve the current checkout
 Create new branches in separate worktrees with Worktrunk (`wt`), not in the current checkout.
 
-1. Read `skill://worktrunk`.
-2. Run `wt switch --create <branch> --base <start-point> --no-cd`. Preserve the intended base; use `--base=@` for the current HEAD.
-3. Use the new worktree's path as `cwd` for subsequent edits, builds, commits, and pushes.
+1. Run `wt switch --create <branch> --base <start-point> --no-cd`. Preserve the intended base; use `--base=@` for the current HEAD.
+2. Use the new worktree's path as `cwd` for subsequent edits, builds, commits, and pushes.
 
 Leave the original worktree's branch, index, and uncommitted files unchanged. Do not create a branch with Git and then check it out in a separate command, or fall back to direct Git worktree creation if Worktrunk fails.
