@@ -189,13 +189,6 @@ in {
                 siteMonitor = "https://solidtime.${domain}";
               };
             })
-            (includeService "hindsight" {
-              Hindsight = {
-                description = "Private memory service";
-                icon = "mdi-brain";
-                href = "https://hindsight-ui.${domain}";
-              };
-            })
             (includeService "kaneo" {
               Kaneo = {
                 description = "Kaneo";

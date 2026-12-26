@@ -174,10 +174,6 @@
     octo-fiesta.enable = false;
     systembus-notify.enable = lib.mkForce true;
     vpn.enable = true;
-    hindsight = {
-      enable = false;
-      decisionBackend = "rocm";
-    };
   };
 
   hardware = {
@@ -233,9 +229,6 @@
   };
 
   specialisation.windows-vfio.configuration = {config, ...}: {
-    # vfio-pci owns the iGPU in this boot entry, so /dev/kfd does not exist.
-    services.hindsight.decisionBackend = lib.mkForce "cpu";
-
     virtualisation.win11-kvm = {
       enable = true;
       instrumentation = {
