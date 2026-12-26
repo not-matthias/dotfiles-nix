@@ -137,6 +137,9 @@ task:
   maxEffort: xhigh
   # Let the judge model split each new top-level prompt into concurrently runnable parts.
   autoParallel: "on"
+  # Hand a subagent to the smol model only when the judge finds the remaining work bounded.
+  agentPrewalkAuto:
+    task: "on"
 
   # Currently disabled as it increases the context usage quite a lot. I observed up to 50% of total token usage being
   # used up by the advisor. Enable it only if not doing work with lots of subagents.
