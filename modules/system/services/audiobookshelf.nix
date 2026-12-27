@@ -38,7 +38,6 @@ in {
     };
 
     systemd.tmpfiles.rules = [
-      "Z ${cfg.audiobookFolder} - audiobookshelf audiobookshelf - -"
       "Z ${cfg.podcastFolder} - audiobookshelf audiobookshelf - -"
     ];
 
