@@ -10,6 +10,7 @@
     "com.termux"
     "com.termux.boot"
     "com.termux.widget"
+    "de.ph1b.audiobook"
     "org.koreader.launcher.fdroid"
   ];
 
