@@ -9,6 +9,15 @@ Singleton {
     id: root
 
     property bool enabled: false
+    property bool ready: false
+    readonly property int startHour: 22
+    readonly property int endHour: 7
+    readonly property bool night: clock.hours >= startHour || clock.hours < endHour
+
+    onNightChanged: {
+        if (ready)
+            apply(night);
+    }
 
     function toggle() {
         apply(!enabled);
@@ -19,6 +28,18 @@ Singleton {
             return;
         action.enable = enable;
         action.running = true;
+    }
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Hours
+    }
+
+    // At night, turning grayscale off is only a short break.
+    Timer {
+        interval: 5 * 60 * 1000
+        running: root.night && !root.enabled
+        onTriggered: root.apply(true)
     }
 
     Process {
@@ -33,7 +54,7 @@ Singleton {
                 return;
             }
             root.enabled = enable;
-            state.setText(String(enable));
+            state.setText(String(enable && !root.night));
         }
     }
 
@@ -45,9 +66,9 @@ Singleton {
         onSaveFailed: error => console.error("Cannot save grayscale state:", error)
     }
 
-    // Niri starts in color, so restore the saved state.
+    // Niri starts in color. The saved state is only true if enabled by hand during the day.
     Component.onCompleted: {
-        if (state.text().trim() === "true")
-            apply(true);
+        ready = true;
+        apply(night || state.text().trim() === "true");
     }
 }
