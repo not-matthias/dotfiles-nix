@@ -61,6 +61,9 @@
 
     # Keys of settings.reader.lua, set again each time KOReader starts.
     # KOReader keeps the last value of a key that you remove here.
-    settings.home_dir = "/storage/emulated/0/Books";
+    settings = {
+      home_dir = "/storage/emulated/0/Books";
+      highlight_color = "yellow";
+    };
   };
 }
