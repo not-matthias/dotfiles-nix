@@ -37,6 +37,9 @@
         autoSetupRemote = true;
         default = "simple";
       };
+
+      # Parallel working-tree updates, one worker per logical core.
+      checkout.workers = 0;
       absorb = {
         autoStageIfNothingStaged = true;
         oneFixupPerCommit = true;
