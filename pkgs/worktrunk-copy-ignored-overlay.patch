@@ -654,31 +654,31 @@ diff --git a/src/git/remove.rs b/src/git/remove.rs
 index a4ecf7f91..ae5d72400 100644
 --- a/src/git/remove.rs
 +++ b/src/git/remove.rs
-@@ -480,9 +480,9 @@ pub fn remove_worktree_with_cleanup(
+@@ -535,9 +535,9 @@
  /// # Errors
  ///
- /// The ownership, lock, and dirty-worktree gates error, as does a failed
--/// `--force` backup of uncommitted changes. A
--/// failed rename is reported as `None`, not an error, and the daemon stop is
--/// best-effort throughout.
-+/// `--force` backup of uncommitted changes, or an overlay that can't be
-+/// unmounted. A failed rename is reported as `None`, not an error, and the
+ /// The ownership, lock, dirty-worktree, and unreferenced-commit gates error, as
+-/// does a failed `--force` backup. A failed rename is reported as
+-/// `staged_path: None`, not an error, and the daemon stop is best-effort
+-/// throughout.
++/// does a failed `--force` backup, or an overlay that can't be unmounted. A
++/// failed rename is reported as `staged_path: None`, not an error, and the
 +/// daemon stop is best-effort throughout.
  pub fn stage_worktree_removal(
      repo: &Repository,
      worktree_path: &Path,
-@@ -550,6 +550,10 @@ pub fn stage_worktree_removal(
+@@ -687,6 +687,10 @@
  
-     stop_fsmonitor_daemon(&repo.worktree_at(worktree_path));
+     stop_fsmonitor_daemon(&worktree);
  
 +    #[cfg(target_os = "linux")]
 +    crate::overlay::unmount(worktree_path, &git_dir)
 +        .context("Failed to unmount copy-on-write directories; worktree not removed")?;
 +
-     Ok(rename_into_trash(repo, worktree_path, &git_dir))
- }
- 
-@@ -575,6 +579,9 @@ fn rename_into_trash(repo: &Repository, worktree_path: &Path, git_dir: &Path) ->
+     let staged_path = rename_into_trash(repo, worktree_path, &git_dir);
+     Ok(StageOutcome {
+         staged_path,
+@@ -722,6 +726,9 @@
          })
          .is_ok()
      {

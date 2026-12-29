@@ -38,7 +38,7 @@
       environmentFile = config.age.secrets.duckdns.path;
       package = unstable.caddy.withPlugins {
         plugins = ["github.com/caddy-dns/duckdns@v0.5.0"];
-        hash = "sha256-tS66LPR6tEdf97nBlvKliPln+xOACkr3P2Lxr9qxKdw=";
+        hash = "sha256-nRCfz4tNTP6wQZShcFzZX7y3r8T71gq8WEQZ4MViY7U=";
       };
 
       virtualHosts."*.${domain}".extraConfig = ''
