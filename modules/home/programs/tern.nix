@@ -134,6 +134,10 @@ in {
       $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${spaces}
     '';
 
+    home.activation.ternEmojis = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      $DRY_RUN_CMD ${lib.getExe pkgs.tern} plugin link ${pkgs.callPackage ../../../pkgs/tern-plugins/emojis.nix {}}
+    '';
+
     # The Tasks block reads the server URL from the session daemon's environment. Tern writes
     # tern-remote.service itself, so only a drop-in can add to it. The tailnet name works on every
     # host and matches the server's ORIGIN, which its write check compares against.
