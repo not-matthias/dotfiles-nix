@@ -320,7 +320,27 @@ in {
       # option, so append them to the generated config and re-validate.
       xdg.configFile.niri-config.source = lib.mkForce (
         pkgs.runCommand "niri-config.kdl" {
-          config = hm.programs.niri.finalConfig + "\nrecent-windows {\n    off\n}\n";
+          config =
+            (
+              lib.replaceStrings ["binds {\n"] [
+                (
+                  "binds {\n"
+                  + ''
+                    Super+H {
+                        press { spawn "pkill" "-USR2" "-n" "handy"; }
+                        release { spawn "pkill" "-USR2" "-n" "handy"; }
+                    }
+                  ''
+                )
+              ]
+              hm.programs.niri.finalConfig
+            )
+            + "\n"
+            + ''
+              recent-windows {
+                  off
+              }
+            '';
           passAsFile = ["config"];
           nativeBuildInputs = [hm.programs.niri.package];
         } ''
