@@ -23,7 +23,6 @@ in {
     "${mod}+M".action.quit = [];
     "${mod}+E".action.spawn = ["nemo"];
     "${mod}+V".action.toggle-window-floating = [];
-    "${mod}+R".action.spawn = ["vicinae" "toggle"];
     "${mod}+F".action.fullscreen-window = [];
     "${mod1}+L".action.spawn = ["swaylock" "-f" "-c" "000000"];
     "${mod1}+Shift+L".action.spawn = [
@@ -69,7 +68,6 @@ in {
     "${mod}+Shift+S".action.screenshot = [];
 
     # Misc
-    "Ctrl+Period".action.spawn = ["vicinae" "deeplink" "vicinae://launch/core/search-emojis"];
     "Super+Slash".action.show-hotkey-overlay = [];
 
     # Column resizing

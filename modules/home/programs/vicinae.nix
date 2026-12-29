@@ -13,7 +13,11 @@ in {
     enable = true;
     settings = {
       search_files_in_root = false;
-      providers.files.preferences.autoIndexing = false;
+      global_shortcuts.toggle = "alt+R";
+      providers = {
+        core.entrypoints.search-emojis.shortcut = "control+.";
+        files.preferences.autoIndexing = false;
+      };
     };
     systemd = {
       enable = true;
