@@ -349,6 +349,14 @@ in {
                   match title=r#"Extension: .*Bitwarden.*"#
                   block-out-from "screencast" kind="hide"
               }
+            ''
+            # Keep the pointer from leaving games that don't grab it themselves.
+            + ''
+              window-rule {
+                  match app-id=r#"^steam_app_.*$"#
+                  match app-id=r#"^gamescope$"#
+                  grab-mouse-when-focused true
+              }
             '';
           passAsFile = ["config"];
           nativeBuildInputs = [hm.programs.niri.package];
