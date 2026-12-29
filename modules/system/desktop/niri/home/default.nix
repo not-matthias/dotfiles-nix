@@ -340,6 +340,15 @@ in {
               recent-windows {
                   off
               }
+            ''
+            # The pinned niri-flake's settings schema has no block-out-from kind yet.
+            + ''
+              window-rule {
+                  match app-id=r#"^(1Password|com\.onepassword\.OnePassword)$"#
+                  match app-id=r#"^Beeper(Texts)?$"#
+                  match title=r#"Extension: .*Bitwarden.*"#
+                  block-out-from "screencast" kind="hide"
+              }
             '';
           passAsFile = ["config"];
           nativeBuildInputs = [hm.programs.niri.package];
