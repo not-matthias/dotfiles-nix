@@ -153,6 +153,12 @@ in {
           source = ompAntigravityExt;
           recursive = true;
         };
+        # Replaces omp's built-in antigravity-cli provider, so it offers only the
+        # plugin's four Gemini models instead of the built-in ones.
+        ".omp/agent/extensions/pi-native-agy" = {
+          source = pkgs.pi-native-agy;
+          recursive = true;
+        };
         ".omp/agent/extensions/atuin.ts".source = ./extensions/atuin.ts;
         ".omp/agent/extensions/deslop.ts".source = ./extensions/deslop.ts;
         ".omp/agent/extensions/direnv.ts".source = ./extensions/direnv.ts;

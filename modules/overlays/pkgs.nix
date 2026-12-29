@@ -104,6 +104,9 @@
       oh-my-pi = super.callPackage ../../pkgs/oh-my-pi.nix {};
     })
     (_self: super: {
+      pi-native-agy = super.callPackage ../../pkgs/pi-native-agy.nix {};
+    })
+    (_self: super: {
       hushmic = super.callPackage ../../pkgs/hushmic.nix {};
     })
     (_self: super: {
