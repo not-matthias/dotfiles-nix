@@ -30,6 +30,7 @@ in {
 
       programs.handy.settings = lib.mapAttrs (_: lib.mkDefault) {
         paste_method = "ctrl_v";
+        keyboard_implementation = "none";
         update_checks_enabled = false; # Nix manages updates
         autostart_enabled = false; # Niri manages startup
       };
@@ -54,14 +55,11 @@ in {
     }
     (lib.optionalAttrs (options.programs ? niri) {
       programs.niri.settings = lib.mkIf config.programs.niri.enable {
-        binds."Super+H" = {
-          action.spawn = ["handy" "--toggle-transcription"];
-          repeat = false;
-        };
-
-        # spawn-at-startup = [
-        #   {command = ["uwsm" "app" "--" "handy"];}
-        # ];
+        # Super+H push-to-talk is appended as raw KDL in
+        # modules/system/desktop/niri/home/default.nix.
+        spawn-at-startup = [
+          {command = ["uwsm" "app" "--" "handy" "--start-hidden"];}
+        ];
       };
     })
   ]);

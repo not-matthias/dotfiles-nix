@@ -3,7 +3,6 @@
   pkgs,
   lib,
   config,
-  flakes,
   ...
 }:
 with lib; let
@@ -20,9 +19,9 @@ in {
     };
     package = mkOption {
       type = types.package;
-      default = flakes.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
-      example = flakes.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
-      description = "Which niri package to use (niri-stable or niri-unstable)";
+      default = pkgs.niri;
+      example = pkgs.niri;
+      description = "The niri package to use";
     };
   };
 
@@ -32,9 +31,8 @@ in {
       trusted-public-keys = ["niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="];
     };
     nixpkgs.overlays = [
-      flakes.niri.overlays.niri
       (_self: super: {
-        niri = super.niri.overrideAttrs (old: {
+        niri = (super.callPackage ../../../../pkgs/niri.nix {}).overrideAttrs (old: {
           patches = (old.patches or []) ++ [./set-grayscale.patch];
         });
       })

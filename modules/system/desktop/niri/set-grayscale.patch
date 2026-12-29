@@ -74,13 +74,22 @@ index 5368c7e..c6e08ac 100644
              debug_tint: false,
              ipc_outputs: Arc::new(Mutex::new(HashMap::new())),
          })
-@@ -702,6 +705,12 @@ impl Tty {
+@@ -709,6 +709,6 @@ impl Tty {
+                     // Apply pending gamma changes and restore our existing gamma.
+                     let device = self.devices.get_mut(&node).unwrap();
+-                    for surface in device.surfaces.values_mut() {
++                    for (&crtc, surface) in device.surfaces.iter_mut() {
+                         if let Ok(mut props) =
+                             ConnectorProperties::try_new(&device.drm, surface.connector)
+                         {
+@@ -731,7 +731,13 @@ impl Tty {
+                             } else if let Err(err) = gamma_props.restore_gamma(&device.drm) {
                                  warn!("error restoring gamma: {err:?}");
                              }
                          }
 +
 +                        if let Err(err) =
-+                            set_grayscale_for_crtc(&device.drm, *crtc, self.grayscale)
++                            set_grayscale_for_crtc(&device.drm, crtc, self.grayscale)
 +                        {
 +                            debug!("couldn't restore grayscale: {err:?}");
 +                        }
