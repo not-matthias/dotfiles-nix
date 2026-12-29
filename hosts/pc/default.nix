@@ -2,6 +2,7 @@
   pkgs,
   unstable,
   user,
+  domain,
   flakes,
   lib,
   nixos-hardware,
@@ -90,6 +91,7 @@
         ];
       };
       cli-agents.claude.enable = true;
+      cli-agents.oh-my-pi.authBroker.enable = true;
       btop.enable = true;
       worktrunk.enable = true;
       helium.enable = true;
@@ -194,7 +196,12 @@
   };
 
   services = {
-    caddy.enable = true;
+    caddy = {
+      enable = true;
+      virtualHosts."omp-auth.${domain}".extraConfig = ''
+        reverse_proxy http://127.0.0.1:8765
+      '';
+    };
     taskwarrior-sync.enable = true;
   };
   services.openssh = {

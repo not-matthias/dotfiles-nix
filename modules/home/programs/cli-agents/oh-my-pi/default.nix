@@ -99,6 +99,7 @@ with lib; let
 in {
   options.programs.cli-agents.oh-my-pi = {
     enable = mkEnableOption "oh-my-pi (omp) CLI agent";
+    authBroker.enable = mkEnableOption "the omp auth broker on 127.0.0.1:8765, which shares this machine's logins with other omp clients";
     envFiles = mkOption {
       type = types.listOf types.str;
       default = [];
@@ -114,6 +115,18 @@ in {
     programs.cli-agents.programSkills.omp-ttsr-rules = ./skills/omp-ttsr-rules;
     # The no-dotenv-* rules point agents at env-redact, so it has to be on PATH.
     home.packages = [wrappedOmp pkgs.env-redact];
+
+    systemd.user.services.omp-auth-broker = mkIf cfg.authBroker.enable {
+      Unit.Description = "omp auth broker";
+      Service = {
+        ExecStart = "${wrappedOmp}/bin/omp auth-broker serve --bind=127.0.0.1:8765 --no-extensions";
+        Restart = "on-failure";
+        # Killing an in-flight refresh loses the rotated token; omp waits up to 125 s.
+        TimeoutStopSec = 130;
+      };
+      Install.WantedBy = ["default.target"];
+    };
+
     home.file =
       {
         ".omp/agent/keybindings.yml".source = ./keybindings.yml;

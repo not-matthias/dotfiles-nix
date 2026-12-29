@@ -44,6 +44,7 @@ in {
     ...
   }: {
     programs.taskwarrior.enable = true;
+    programs.cli-agents.oh-my-pi.settings.auth.broker.url = "https://omp-auth.pcnm.duckdns.org";
     home.stateVersion = "22.05";
     home.packages = with pkgs; [
       (callPackage ../palma {})
