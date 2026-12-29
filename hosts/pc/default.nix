@@ -91,7 +91,10 @@
         ];
       };
       cli-agents.claude.enable = true;
-      cli-agents.oh-my-pi.authBroker.enable = true;
+      cli-agents.oh-my-pi = {
+        authBroker.enable = true;
+        managedSkillsSync.enable = true;
+      };
       btop.enable = true;
       worktrunk.enable = true;
       helium.enable = true;
