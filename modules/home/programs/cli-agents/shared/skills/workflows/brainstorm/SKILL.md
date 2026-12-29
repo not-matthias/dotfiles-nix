@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Use when the user wants to brainstorm, plan, spec out, or think through an idea before building it, software or not. Triggers on /brainstorm, \"let's brainstorm\", \"help me plan\", \"spec this out\", \"I want to build X but not sure how\", \"help me think through\", \"design X with me\". Asks questions in rounds, then saves a plan."
+description: "Use when the user wants to brainstorm, plan, or think through an idea before building it, software or not. Triggers on /brainstorm, \"let's brainstorm\", \"help me plan\", \"I want to build X but not sure how\", \"help me think through\", \"design X with me\". Asks questions in rounds, then saves a plan."
 ---
 
 # Brainstorm
