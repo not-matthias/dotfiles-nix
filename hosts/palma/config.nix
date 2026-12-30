@@ -3,7 +3,10 @@
   fetchzip,
   runCommand,
 }: {
-  # F-Droid package ids. `palma diff` lists the missing ones.
+  # `palma push` opens the Android installer for the missing ones.
+  apks = {};
+
+  # F-Droid package ids to install by hand. `palma diff` lists the missing ones.
   apps = [
     "com.duckduckgo.mobile.android"
     "com.tailscale.ipn"

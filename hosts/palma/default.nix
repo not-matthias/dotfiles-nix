@@ -53,10 +53,26 @@ in
         rsync -c --mkpath --perms --chmod=700 --itemize-changes "$@" ${./start-sshd} palma:.shortcuts/tasks/start-sshd
       }
 
+      # Android asks for confirmation on the screen. The APK stays in Download/
+      # so that it can also be opened there.
+      install_apks() {
+        local installed
+        installed=$(ssh palma pm list packages)
+        ${lib.concatStrings (lib.mapAttrsToList (app: apk: ''
+          if ! grep -qxF "package:${app}" <<<"$installed"; then
+            rsync -c --chmod=u+w ${apk} "$shared/Download/${app}.apk"
+            ssh palma termux-open --content-type application/vnd.android.package-archive \
+              "storage/shared/Download/${app}.apk"
+            echo "tap Install on the Palma: ${app} (or open Download/${app}.apk)"
+          fi
+        '')
+        config.apks)}
+      }
+
       case "''${1:-}" in
       diff)
         installed=$(ssh palma pm list packages)
-        for app in ${lib.escapeShellArgs config.apps}; do
+        for app in ${lib.escapeShellArgs (config.apps ++ lib.attrNames config.apks)}; do
           grep -qxF "package:$app" <<<"$installed" || echo "missing app: $app"
         done
         push --dry-run
@@ -65,6 +81,7 @@ in
       push)
         pull
         push
+        install_apks
         ;;
       *)
         echo "Usage: palma diff|pull|push (close KOReader before push)" >&2

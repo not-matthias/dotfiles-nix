@@ -74,7 +74,7 @@ Enter the Miniflux token and the AnkiConnect address in the plugins' own setting
 | --- | --- |
 | `palma diff` | Lists missing apps and what `push` would change |
 | `palma pull` | Backs up KOReader and highlights to `~/.local/share/palma` |
-| `palma push` | Runs `pull`, then installs the plugins, settings and `start-sshd` |
+| `palma push` | Runs `pull`, then installs the plugins, settings and `start-sshd`, and opens the Android installer for missing `apks` |
 
 Replaced backup files move to `~/.local/share/palma/old/`.
 
