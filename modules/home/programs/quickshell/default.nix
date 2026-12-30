@@ -119,8 +119,8 @@ in {
 
       studyUrl = lib.mkOption {
         type = lib.types.str;
-        default = "https://zh.pcnm.duckdns.org";
-        description = "Base URL of the Chinese language-study app that serves the words being learned.";
+        default = "https://study.pcnm.duckdns.org";
+        description = "Base URL of the language-study app that serves the words being learned.";
       };
 
       tts = {
