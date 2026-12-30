@@ -32,6 +32,7 @@ in {
       };
       caddy.virtualHosts = {
         "study.${domain}".extraConfig = ''
+          encode zstd gzip
           reverse_proxy http://127.0.0.1:${toString cfg.port}
         '';
         # Old addresses of the separate German and Chinese services.
