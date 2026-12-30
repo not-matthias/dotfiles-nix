@@ -44,6 +44,7 @@ Product-only review of an item, only when the user asks for it:
 - One worktree and branch per item (skill://worktrunk). NEVER switch branches or `gh pr checkout` in a checkout that others use.
 - Every task contains: goal, owned files, non-goals, acceptance check, required checks, and "report wrong assumptions first".
 - Every task also says: commit on your own branch only. NEVER merge, push to main, deploy, update dependencies or resolve review threads.
+- Every task asks for the smallest complete solution: extend existing code, add nothing for later. Before reporting done, the worker runs skill://minimal-diff, then skill://deslop, on its full branch diff.
 - Dispatch all independent items at once, as many as memory and disk allow.
 - You assign numbers that git cannot merge safely: cache versions, migration numbers, ports.
 - "Done" is a claim: check the diff and the check output yourself.
@@ -57,7 +58,8 @@ Product-only review of an item, only when the user asks for it:
 - Confirm serious findings in the code yourself. Check "only X uses this" with a search.
 - A bug fix needs a test that fails without it. Third finding of the same kind: the approach is wrong. Ask for the rule that must hold and a test for it, not another patch.
 - A review bot that failed or ran out of quota has not reviewed.
-- After fixes, run the required checks again.
+- Fluff is a finding: anything skill://minimal-diff or skill://deslop would cut, or a clearly smaller solution. Cut it before landing, or record in one sentence why it stays. A test that proves a fix stays.
+- After fixes, run both cleanup skills on the new changes, then the required checks again.
 - Every PR title and description MUST follow skill://pr-description, also when a worker writes it. Update the text after new commits, a rebase or a scope change.
 - Commits: skill://commit-conventions.
 
