@@ -7,7 +7,7 @@
 1. `<git common dir>/info/orchestrator.md`: private, never committed, shared by all worktrees. For team repositories.
 2. `ORCHESTRATOR.md` on the remote's default branch. For the user's own repositories.
 
-An `ORCHESTRATOR.md` that exists only in a branch or the working tree has no effect, so a change cannot grant itself permission.
+A copy only in a branch or the working tree has no effect, so a change cannot grant itself permission.
 
 ## Actions
 
@@ -25,11 +25,11 @@ An `ORCHESTRATOR.md` that exists only in a branch or the working tree has no eff
 | `cleanup` | Delete merged worktrees and branches of this batch |
 | `spend` | Start paid or shared resources: cloud runners, GPUs, model batches |
 
-Add project-specific actions when needed. Leave out what you did not decide: it stays `ask`.
+Add project-specific actions when needed. Leave out what the user did not decide: it stays `ask`.
 
 ## Across repositories
 
-A project that ships through another repository can name that deploy in its own policy, for example `deploy:pc`. This overrides the other repository's `ask`, but only when the deploy activates nothing except this project's change. It never overrides `never`.
+A project that ships through another repository can name that deploy in its own policy, e.g. `deploy:pc`. This overrides the other repository's `ask` only when the deploy activates nothing except this project's change. It never overrides `never`.
 
 ## Writing one
 
