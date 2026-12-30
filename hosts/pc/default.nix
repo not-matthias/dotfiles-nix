@@ -132,6 +132,7 @@
 
   programs = {
     kache.enable = true;
+    gog.enable = true;
     nix-index.enable = true;
     pay-respects.enable = true;
   };

@@ -35,7 +35,6 @@ in {
   boot.kernelPackages = pkgs.linuxPackages_latest;
   services.taskwarrior-sync.client.enable = true;
   services.distributed-build.enable = true;
-  services.gnome.gnome-online-accounts.enable = true;
 
   home-manager.users.${user} = {
     config,
@@ -54,7 +53,6 @@ in {
       notepad-next
       unstable.beeper
       flakes.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
-      gnome-online-accounts-gtk # Sign-in window; GNOME Settings is not installed
 
       # vmprotect
       radius2
@@ -216,6 +214,7 @@ in {
     };
     kache.enable = true;
     obs.enable = true;
+    gog.enable = true;
     nix-index.enable = true;
     oneleet = {
       enable = true;

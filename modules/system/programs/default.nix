@@ -3,6 +3,7 @@
   ./agenix.nix
   ./fcitx5.nix
   ./obs.nix
+  ./gog.nix
   ./openclaw.nix
   ./oneleet.nix
   ./sccache.nix
