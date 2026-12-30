@@ -62,6 +62,7 @@
       rclone.enable = true;
       plannotator.enable = true;
       ida-pro.enable = true;
+      ghidra.enable = true;
       lmstudio = {
         enable = true;
         rocm.enable = true;

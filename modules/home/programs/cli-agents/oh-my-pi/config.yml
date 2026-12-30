@@ -66,6 +66,9 @@ completion:
   notify: "off"
 mcp:
   notifications: false
+# IDA Pro when installed, otherwise Ghidra; never Binary Ninja.
+disassembler:
+  backend: auto
 # Prefer waiting out the limit (see retry.waitForUsageReset) over spending banked resets.
 codexResets:
   autoRedeem5h: "no"
