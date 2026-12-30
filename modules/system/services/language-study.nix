@@ -16,8 +16,12 @@ in {
     # Content is read-only; accounts and learner progress live in dataDir.
     systemd.tmpfiles.rules = ["d /var/lib/study-content 0755 root root -"];
 
-    # Caddy sets this header, so login limits count each visitor separately.
-    systemd.services.language-study.environment.ADDRESS_HEADER = "X-Forwarded-For";
+    systemd.services.language-study = {
+      # Caddy sets this header, so login limits count each visitor separately.
+      environment.ADDRESS_HEADER = "X-Forwarded-For";
+      # The path of the decrypted file stays the same, so systemd does not see a changed secret.
+      restartTriggers = [config.age.secrets.language-study-env.file];
+    };
 
     # restic runs each hour, so take a new snapshot before each run.
     systemd.timers.language-study-backup.timerConfig.OnCalendar = lib.mkForce "*:50";
