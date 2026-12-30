@@ -118,12 +118,9 @@ in {
       worktrunk.enable = true;
       helium.enable = true;
       minecraft.enable = true;
-      quickshellBar.flashgenWordOfHour = {
-        hskVersion = 2;
-        tts = {
-          enable = true;
-          autoSpeak = true;
-        };
+      quickshellBar.flashgenWordOfHour.tts = {
+        enable = true;
+        autoSpeak = true;
       };
 
       discord = {
