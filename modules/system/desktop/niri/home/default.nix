@@ -13,6 +13,11 @@
   hm = config.home-manager.users.${user};
 in {
   config = lib.mkIf cfg.enable {
+    age.secrets.flashgen-token = {
+      file = ../../../../../secrets/flashgen-token.age;
+      owner = user;
+    };
+
     home-manager.users.${user} = {
       imports = [
         flakes.niri.homeModules.niri
@@ -24,7 +29,10 @@ in {
 
       programs = {
         swaylock.enable = true;
-        quickshellBar.enable = true;
+        quickshellBar = {
+          enable = true;
+          flashgenWordOfHour.tokenFile = config.age.secrets.flashgen-token.path;
+        };
         vicinae.enable = true;
       };
       services = {

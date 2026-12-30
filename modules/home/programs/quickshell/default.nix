@@ -123,6 +123,11 @@ in {
         description = "Base URL of the language-study app that serves the words being learned.";
       };
 
+      tokenFile = lib.mkOption {
+        type = lib.types.str;
+        description = "File with the token from Profile > Desktop widget in the study app.";
+      };
+
       tts = {
         enable = lib.mkEnableOption "Kokoro speech for the Flashgen word of the hour";
 

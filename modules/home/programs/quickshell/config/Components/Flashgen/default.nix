@@ -25,8 +25,7 @@
     ];
     text = ''
       STUDY_URL="''${FLASHGEN_STUDY_URL:-${cfg.studyUrl}}"
-      # Holds the token from Profile > Desktop widget in the study app.
-      TOKEN_FILE="''${XDG_CONFIG_HOME:-$HOME/.config}/flashgen/token"
+      TOKEN_FILE="''${FLASHGEN_TOKEN_FILE:-${cfg.tokenFile}}"
       # Small enough that each word comes back about once a day.
       WORD_LIMIT=10
       TTS_ENABLED=${ttsEnabled}
