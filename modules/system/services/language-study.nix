@@ -19,6 +19,9 @@ in {
     # Caddy sets this header, so login limits count each visitor separately.
     systemd.services.language-study.environment.ADDRESS_HEADER = "X-Forwarded-For";
 
+    # restic runs each hour, so take a new snapshot before each run.
+    systemd.timers.language-study-backup.timerConfig.OnCalendar = lib.mkForce "*:50";
+
     services = {
       language-study = {
         contentDbs = {
@@ -40,9 +43,9 @@ in {
         "zh.${domain}".extraConfig = "redir ${cfg.origin}{uri}";
       };
       restic = {
-        paths = [cfg.dataDir];
-        # Generated speech can be rebuilt from content; only accounts and progress need backup.
-        excludes = [cfg.audioCacheDir];
+        # Only the verified snapshots: a copy of a live database can be damaged.
+        paths = [cfg.backup.directory];
+        excludes = ["${cfg.backup.directory}/.partial-*"];
       };
     };
   };
