@@ -35,6 +35,16 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    programs.cli-agents.oh-my-pi = {
+      # The withExtensions tree only holds the extensions, so point omp at the full install.
+      settings.ghidra = {
+        installDir = "${pkgs.ghidra}/lib/ghidra";
+        python = "${pkgs.python3.withPackages (ps: [ps.pyghidra])}/bin/python";
+      };
+      # omp has no JDK setting: without a JDK 25+ in JAVA_HOME it downloads Temurin.
+      environment.JAVA_HOME = pkgs.jdk25.home;
+    };
+
     home.packages = [
       (
         pkgs.writeShellScriptBin "ghidra" ''
