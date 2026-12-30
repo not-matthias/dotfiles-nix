@@ -911,6 +911,27 @@
         "url": "https://github.com/not-matthias/language-study.git"
       }
     },
+    "matej": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1798631320,
+        "narHash": "sha256-8c4mZJW5GicRvxsGahiNNhf/Kz2wpcdIFNQ+cXw6E1Y=",
+        "ref": "refs/heads/main",
+        "rev": "272ec62d93823a39dd053ec7a3a60bed0a0f3b4f",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://github.com/not-matthias/matej.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://github.com/not-matthias/matej.git"
+      }
+    },
     "microscopehx": {
       "flake": false,
       "locked": {
@@ -1519,6 +1540,7 @@
         "hokum": "hokum",
         "home-manager": "home-manager",
         "language-study": "language-study",
+        "matej": "matej",
         "microscopehx": "microscopehx",
         "niri": "niri",
         "nix-webapps": "nix-webapps",
@@ -1530,7 +1552,6 @@
         "notifyhx": "notifyhx",
         "nurpkgs": "nurpkgs",
         "omp-autoresearch": "omp-autoresearch",
-        "self-bot": "self-bot",
         "spicetify-nix": "spicetify-nix",
         "steel-pty": "steel-pty",
         "stylix": "stylix",
@@ -1568,6 +1589,27 @@
     "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
+          "matej",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798621785,
+        "narHash": "sha256-1jZdLsenuY5nvU7+WCqmy65/XgqZNudenUdmkUj7R/0=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "dc0ed2f6afc305ab037ef68366c83e51af2ad3bf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_3": {
+      "inputs": {
+        "nixpkgs": [
           "worktrunk",
           "nixpkgs"
         ]
@@ -1584,26 +1626,6 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
-      }
-    },
-    "self-bot": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792941322,
-        "narHash": "sha256-h6pVcNWWwQj6GPnndTcscRj26PceOTPWF5V7njDqh6Q=",
-        "ref": "refs/heads/main",
-        "rev": "568bbc3ffefe41b96d984bca75701a689df947e5",
-        "revCount": 80,
-        "type": "git",
-        "url": "https://github.com/not-matthias/self-bot.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://github.com/not-matthias/self-bot.git"
       }
     },
     "soulver-cpp": {
@@ -2072,7 +2094,7 @@
         "nixpkgs": [
           "nixpkgs-unstable"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1798542702,

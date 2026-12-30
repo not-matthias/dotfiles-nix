@@ -22,6 +22,7 @@
   ./maloja.nix
   ./sure.nix
   ./memos.nix
+  ./matej.nix
   ./multi-scrobbler.nix
   ./navidrome.nix
   ./netdata.nix
@@ -45,7 +46,6 @@
   ./rss.nix
   ./scrutiny.nix
   ./security.nix
-  ./self-bot.nix
   ./slskd.nix
   ./soulsync.nix
   ./solidtime.nix

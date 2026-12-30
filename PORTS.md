@@ -1,6 +1,6 @@
 5173 = kaneo
 8765 = omp auth-broker (pc, loopback; https://omp-auth.pcnm.duckdns.org via Caddy)
-4310 = self-bot (loopback; https://self-bot.pcnm.duckdns.org via Caddy)
+8792 = matej (pc, loopback; https://matej.pcnm.duckdns.org via Caddy, Tailscale login required)
 8083 = calibre-web
 3456 = vikunja
 11439 = wordpress
