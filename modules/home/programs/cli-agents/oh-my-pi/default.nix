@@ -97,6 +97,8 @@ with lib; let
     EOF
   '';
 in {
+  imports = [./managed-skills-sync.nix];
+
   options.programs.cli-agents.oh-my-pi = {
     enable = mkEnableOption "oh-my-pi (omp) CLI agent";
     authBroker.enable = mkEnableOption "the omp auth broker on 127.0.0.1:8765, which shares this machine's logins with other omp clients";
