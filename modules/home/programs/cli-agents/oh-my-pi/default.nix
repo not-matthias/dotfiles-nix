@@ -25,9 +25,11 @@ with lib; let
     name = "oh-my-pi-wrapped";
     paths = [ompPkg];
     nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = optionalString (cfg.envFiles != []) ''
-      wrapProgram $out/bin/omp \
-        --run ${escapeShellArg envFilesScript}
+    postBuild = optionalString (cfg.envFiles != [] || cfg.environment != {}) ''
+      wrapProgram $out/bin/omp ${escapeShellArgs (
+        optionals (cfg.envFiles != []) ["--run" envFilesScript]
+        ++ concatLists (mapAttrsToList (name: value: ["--set-default" name value]) cfg.environment)
+      )}
     '';
   };
 
@@ -104,6 +106,11 @@ in {
       type = types.listOf types.str;
       default = [];
       description = "Environment files sourced in list order before launching omp, with variables exported. The literal \${XDG_RUNTIME_DIR} placeholder is expanded at launch; missing files and nonzero source results are ignored so omp still launches.";
+    };
+    environment = mkOption {
+      type = types.attrsOf types.str;
+      default = {};
+      description = "Environment variables set for omp and the commands it runs, unless already set at launch.";
     };
     settings = mkOption {
       type = types.attrsOf types.anything;
