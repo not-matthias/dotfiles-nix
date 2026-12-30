@@ -25,6 +25,8 @@
     ];
     text = ''
       STUDY_URL="''${FLASHGEN_STUDY_URL:-${cfg.studyUrl}}"
+      # Holds the token from Profile > Desktop widget in the study app.
+      TOKEN_FILE="''${XDG_CONFIG_HOME:-$HOME/.config}/flashgen/token"
       # Small enough that each word comes back about once a day.
       WORD_LIMIT=10
       TTS_ENABLED=${ttsEnabled}
@@ -135,8 +137,11 @@
 
       # Replaces the cached words only with a valid response, so the last list survives being offline.
       fetch_words() {
+        [ -r "$TOKEN_FILE" ] || return 0
         mkdir -p "$CACHE_DIR"
-        if curl --fail --silent --max-time 10 -o "$WORDS_FILE.tmp" "$STUDY_URL/api/words/learning?limit=$WORD_LIMIT" \
+        # Through a file descriptor, because arguments are visible to other processes.
+        if curl --fail --silent --max-time 10 -H @<(printf 'Authorization: Bearer %s' "$(<"$TOKEN_FILE")") \
+          --cookie study-language=zh -o "$WORDS_FILE.tmp" "$STUDY_URL/api/words/learning?limit=$WORD_LIMIT" \
           && jq -e '.words | type == "array"' "$WORDS_FILE.tmp" >/dev/null 2>&1; then
           mv "$WORDS_FILE.tmp" "$WORDS_FILE"
         else
@@ -197,7 +202,7 @@
         previous_word="$word"
         fetch_words
         if [ ! -s "$WORDS_FILE" ]; then
-          emit "" "No Flashgen words: $STUDY_URL is unreachable" "unavailable"
+          emit "" "No Flashgen words: check $TOKEN_FILE and $STUDY_URL" "unavailable"
           exit 0
         fi
         state="$(next_state)"
