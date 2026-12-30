@@ -20,241 +20,205 @@
       pkgs.jq
       pkgs.libnotify
       pkgs.pipewire
-      pkgs.sqlite
       pkgs.util-linux
       pkgs.xdg-utils
     ];
     text = ''
-                  emit() {
-                    local text="$1"
-                    local tooltip="$2"
-                    local class="$3"
-                    jq -cn --arg text "$text" --arg tooltip "$tooltip" --arg class "$class" '{text: $text, tooltip: $tooltip, class: $class}'
-                  }
+      STUDY_URL="''${FLASHGEN_STUDY_URL:-${cfg.studyUrl}}"
+      # Small enough that each word comes back about once a day.
+      WORD_LIMIT=10
+      TTS_ENABLED=${ttsEnabled}
+      TTS_AUTO_SPEAK=${autoSpeak}
+      TTS_ENDPOINT="''${FLASHGEN_TTS_ENDPOINT:-${cfg.tts.endpoint}}"
+      TTS_VOICE_ZH=${pkgs.lib.escapeShellArg cfg.tts.chineseVoice}
+      TTS_VOICE_EN=${pkgs.lib.escapeShellArg cfg.tts.englishVoice}
+      TTS_SPEED=${toString cfg.tts.speed}
+      TTS_TIMEOUT_SECONDS=20
+      TTS_SENTENCE_GAP_SECONDS=0.4
+      STATE_DIR="''${XDG_STATE_HOME:-$HOME/.local/state}/flashgen"
+      STATE_FILE="$STATE_DIR/word-of-hour.json"
+      CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/flashgen"
+      WORDS_FILE="$CACHE_DIR/learning-words.json"
+      TTS_CACHE_DIR="$CACHE_DIR/tts"
 
-                  DB_PATH="''${FLASHGEN_DB_PATH:-${cfg.dbPath}}"
-                  HSK_LEVEL="''${FLASHGEN_HSK_LEVEL:-${toString cfg.hskLevel}}"
-                  HSK_VERSION="''${FLASHGEN_HSK_VERSION:-${toString cfg.hskVersion}}"
-                  TTS_ENABLED=${ttsEnabled}
-                  TTS_AUTO_SPEAK=${autoSpeak}
-                  TTS_ENDPOINT="''${FLASHGEN_TTS_ENDPOINT:-${cfg.tts.endpoint}}"
-                  TTS_VOICE_ZH=${pkgs.lib.escapeShellArg cfg.tts.chineseVoice}
-                  TTS_VOICE_EN=${pkgs.lib.escapeShellArg cfg.tts.englishVoice}
-                  TTS_SPEED=${toString cfg.tts.speed}
-                  TTS_TIMEOUT_SECONDS=20
-                  TTS_SENTENCE_GAP_SECONDS=0.4
-                  STATE_HOME="''${XDG_STATE_HOME:-$HOME/.local/state}"
-                  STATE_DIR="$STATE_HOME/flashgen"
-                  STATE_FILE="$STATE_DIR/word-of-hour.state"
-                  TTS_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/flashgen/tts"
-                  hour_key=$(($(date +%s) / 3600))
-                  action="''${1:-}"
+      emit() {
+        jq -cn --arg text "$1" --arg tooltip "$2" --arg class "$3" '{text: $text, tooltip: $tooltip, class: $class}'
+      }
 
-                  # Synthesizes $2 with voice $3 / language $4 into $1 unless cached. Returns non-zero when Kokoro is unreachable.
-                  synthesize() {
-                    local out="$1" text="$2" voice="$3" lang="$4"
-                    [ -s "$out" ] && return 0
-                    mkdir -p "$TTS_CACHE_DIR"
-                    local body
-                    body="$(jq -cn --arg input "$text" --arg voice "$voice" --arg lang "$lang" --argjson speed "$TTS_SPEED" \
-                      '{model: "kokoro", input: $input, voice: $voice, lang_code: $lang, response_format: "wav", speed: $speed}')"
-                    curl --fail --silent --max-time "$TTS_TIMEOUT_SECONDS" \
-                      -H 'Content-Type: application/json' -d "$body" \
-                      -o "$out.tmp" "$TTS_ENDPOINT/v1/audio/speech" || { rm -f "$out.tmp"; return 1; }
-                    mv "$out.tmp" "$out"
-                  }
+      # Reads a field of the word in $1 with the jq filter $2.
+      field() {
+        jq -r "$2" <<< "$1"
+      }
 
-                  # Speaks the Chinese sentence and its English translation for the stored word of the hour.
-                  speak_current() {
-                    [ "$TTS_ENABLED" = 1 ] || return 0
-                    local word_id="" zh="" en=""
-                    if [ -r "$STATE_FILE" ]; then
-                      IFS=$'\t' read -r _ word_id _ < "$STATE_FILE" || true
-                    fi
-                    case "$word_id" in
-                      ""|*[!0-9]*) return 0 ;;
-                    esac
-                    IFS=$'\t' read -r zh _ en <<< "$(sqlite3 -separator $'\t' "$DB_PATH" "SELECT chinese, pinyin, english FROM sentences WHERE word_id = $word_id AND length(trim(chinese)) > 0 ORDER BY id LIMIT 1;")"
-                    if [ -z "$zh" ]; then
-                      zh="$(sqlite3 "$DB_PATH" "SELECT simplified FROM words WHERE id = $word_id;")"
-                      en="$(sqlite3 "$DB_PATH" "SELECT definition FROM definitions WHERE word_id = $word_id AND length(trim(definition)) > 0 LIMIT 1;")"
-                    fi
-                    [ -z "$zh" ] && return 0
-                    local zh_wav="$TTS_CACHE_DIR/$word_id-zh.wav" en_wav="$TTS_CACHE_DIR/$word_id-en.wav"
-                    synthesize "$zh_wav" "$zh" "$TTS_VOICE_ZH" z || return 0
-                    if [ -n "$en" ]; then
-                      synthesize "$en_wav" "$en" "$TTS_VOICE_EN" a || en_wav=""
-                    else
-                      en_wav=""
-                    fi
-                    pw-play "$zh_wav"
-                    [ -n "$en_wav" ] || return 0
-                    sleep "$TTS_SENTENCE_GAP_SECONDS"
-                    pw-play "$en_wav"
-                  }
+      answer() {
+        field "$1" '
+          [.reading, (.definitions[:3] | join("; "))]
+          + (if .sentence then ["", .sentence.text, .sentence.reading, .sentence.english] else [] end)
+          | map(select(. != null)) | join("\n")'
+      }
 
-                  # Detached hourly notification: optional auto speech plus a Play action for replay.
-                  if [ "$action" = "--announce" ]; then
-                    if [ "$TTS_ENABLED" != 1 ]; then
-                      notify-send -a Flashgen "$FLASHGEN_NOTIFY_TITLE" "$FLASHGEN_NOTIFY_BODY"
-                      exit 0
-                    fi
-                    if [ "$TTS_AUTO_SPEAK" = 1 ] \
-                      && dnd_status="$(hokum dnd)" \
-                      && [ "$dnd_status" = off ]; then
-                      speak_current &
-                    fi
-                    chosen="$(notify-send -a Flashgen -A play=Play "$FLASHGEN_NOTIFY_TITLE" "$FLASHGEN_NOTIFY_BODY")"
-                    wait
-                    [ "$chosen" = play ] && speak_current
-                    exit 0
-                  fi
+      # Synthesizes $2 with voice $3 / language $4 into $1 unless cached. Returns non-zero when Kokoro is unreachable.
+      synthesize() {
+        local out="$1" text="$2" voice="$3" lang="$4"
+        [ -s "$out" ] && return 0
+        mkdir -p "$TTS_CACHE_DIR"
+        local body
+        body="$(jq -cn --arg input "$text" --arg voice "$voice" --arg lang "$lang" --argjson speed "$TTS_SPEED" \
+          '{model: "kokoro", input: $input, voice: $voice, lang_code: $lang, response_format: "wav", speed: $speed}')"
+        curl --fail --silent --max-time "$TTS_TIMEOUT_SECONDS" \
+          -H 'Content-Type: application/json' -d "$body" \
+          -o "$out.tmp" "$TTS_ENDPOINT/v1/audio/speech" || { rm -f "$out.tmp"; return 1; }
+        mv "$out.tmp" "$out"
+      }
 
-                  if [ "$action" = "--open" ]; then
-                    if [ -e "$DB_PATH" ]; then
-                      data_dir="$(dirname "$DB_PATH")"
-                      xdg-open "$(dirname "$data_dir")"
-                    fi
-                    exit 0
-                  fi
+      audio_id() {
+        field "$1" 'if .sentence then "sentence-\(.sentence.id)" else "word-\(.id)" end'
+      }
 
-                  if [ ! -r "$DB_PATH" ]; then
-                    emit "" "Flashgen DB is not readable: $DB_PATH" "unavailable"
-                    exit 0
-                  fi
+      speak_chinese() {
+        [ "$TTS_ENABLED" = 1 ] || return 0
+        local wav
+        wav="$TTS_CACHE_DIR/$(audio_id "$1")-zh.wav"
+        synthesize "$wav" "$(field "$1" '.sentence.text // .headword')" "$TTS_VOICE_ZH" z || return 0
+        pw-play "$wav"
+      }
 
-                  case "$HSK_LEVEL" in
-                    ""|*[!0-9]*)
-                      emit "" "Flashgen HSK level must be numeric, got: $HSK_LEVEL" "unavailable"
-                      exit 0
-                      ;;
-                  esac
+      speak_english() {
+        [ "$TTS_ENABLED" = 1 ] || return 0
+        local wav text
+        text="$(field "$1" '.sentence.english // .definitions[0] // ""')"
+        [ -n "$text" ] || return 0
+        wav="$TTS_CACHE_DIR/$(audio_id "$1")-en.wav"
+        synthesize "$wav" "$text" "$TTS_VOICE_EN" a || return 0
+        pw-play "$wav"
+      }
 
-                  case "$HSK_VERSION" in
-                    2) column="hsk20_level" ;;
-                    3) column="hsk_level" ;;
-                    *)
-                      emit "" "Flashgen HSK version must be 2 or 3, got: $HSK_VERSION" "unavailable"
-                      exit 0
-                      ;;
-                  esac
+      speak_both() {
+        speak_chinese "$1"
+        sleep "$TTS_SENTENCE_GAP_SECONDS"
+        speak_english "$1"
+      }
 
-                  if ! count="$(sqlite3 "$DB_PATH" "SELECT COUNT(*) FROM words WHERE $column = $HSK_LEVEL;")"; then
-                    emit "" "Flashgen DB query failed: $DB_PATH" "unavailable"
-                    exit 0
-                  fi
+      auto_speak_allowed() {
+        local dnd_status
+        [ "$TTS_ENABLED" = 1 ] && [ "$TTS_AUTO_SPEAK" = 1 ] \
+          && dnd_status="$(hokum dnd)" && [ "$dnd_status" = off ]
+      }
 
-                  case "$count" in
-                    ""|*[!0-9]*)
-                      emit "" "Flashgen DB returned an invalid word count: $count" "unavailable"
-                      exit 0
-                      ;;
-                  esac
+      # Detached hourly notification: the Chinese side first, the answer after Reveal.
+      # The word comes from the caller because the state can move to the next hour before a click.
+      announce() {
+        local word="$1" title chosen play_action=()
+        title="$(field "$word" .headword)"
+        [ "$TTS_ENABLED" = 1 ] && play_action=(-A play=Play)
 
-                  if [ "$count" -eq 0 ]; then
-                    emit "" "No Flashgen words found for HSK $HSK_LEVEL v$HSK_VERSION" "unavailable"
-                    exit 0
-                  fi
+        if auto_speak_allowed; then
+          speak_chinese "$word" &
+        fi
+        while true; do
+          chosen="$(notify-send -a Flashgen -A reveal=Reveal "''${play_action[@]}" "$title" "$(field "$word" '.sentence.text // ""')")"
+          wait
+          [ "$chosen" = play ] || break
+          speak_chinese "$word"
+        done
+        [ "$chosen" = reveal ] || return 0
 
-                  case "$action" in
-                    "") ;;
-                    --speak)
-                      speak_current
-                      exit 0
-                      ;;
-                    *)
-                      emit "" "Unknown Flashgen action: $action" "unavailable"
-                      exit 0
-                      ;;
-                  esac
+        if auto_speak_allowed; then
+          speak_english "$word" &
+        fi
+        chosen="$(notify-send -a Flashgen "''${play_action[@]}" "$title" "$(answer "$word")")"
+        wait
+        if [ "$chosen" = play ]; then
+          speak_both "$word"
+        fi
+      }
 
-                  stored_hour=""
-                  last_word_id=""
-                  last_offset=""
-                  if [ -r "$STATE_FILE" ]; then
-                    IFS=$'\t' read -r stored_hour last_word_id last_offset < "$STATE_FILE" || true
-                  fi
+      # Replaces the cached words only with a valid response, so the last list survives being offline.
+      fetch_words() {
+        mkdir -p "$CACHE_DIR"
+        if curl --fail --silent --max-time 10 -o "$WORDS_FILE.tmp" "$STUDY_URL/api/words/learning?limit=$WORD_LIMIT" \
+          && jq -e '.words | type == "array"' "$WORDS_FILE.tmp" >/dev/null 2>&1; then
+          mv "$WORDS_FILE.tmp" "$WORDS_FILE"
+        else
+          rm -f "$WORDS_FILE.tmp"
+        fi
+      }
 
-                  row=""
-                  if [ "$stored_hour" = "$hour_key" ] && [ -n "$last_word_id" ]; then
-                    row="$(sqlite3 -separator $'\t' "$DB_PATH" "SELECT id, simplified, pinyin_display, printf('%s', tags) FROM words WHERE id = $last_word_id;")"
-                    if [ -n "$row" ]; then
-                      offset="$last_offset"
-                    fi
-                  fi
+      # Prints the next state: the word shown longest ago, with its next sentence.
+      next_state() {
+        jq -c --argjson state "$state" --argjson hour "$hour" '
+          ($state.shown // {}) as $shown
+          | .words
+          | if length == 0 then empty else . end
+          | to_entries
+          | min_by([$shown[.value.key].hour // 0, .key]).value
+          | ($shown[.key].count // 0) as $count
+          | (.sentences | length) as $sentences
+          | {
+              hour: $hour,
+              word: (del(.sentences) + {sentence: (if $sentences > 0 then .sentences[$count % $sentences] else null end)}),
+              shown: (($shown | with_entries(select(.value.hour > $hour - 24 * 60)))
+                + {(.key): {hour: $hour, count: ($count + 1)}})
+            }' "$WORDS_FILE"
+      }
 
-                  if [ -z "$row" ]; then
-                    offset=$(shuf -i 0-$((count - 1)) -n 1)
-                    if ! row="$(sqlite3 -separator $'\t' "$DB_PATH" "SELECT id, simplified, pinyin_display, printf('%s', tags) FROM words WHERE $column = $HSK_LEVEL ORDER BY COALESCE(frequency_rank, 2147483647), id LIMIT 1 OFFSET $offset;")"; then
-                      emit "" "Flashgen word query failed: $DB_PATH" "unavailable"
-                      exit 0
-                    fi
-                    if [ -z "$row" ]; then
-                      emit "" "Flashgen returned no word for HSK $HSK_LEVEL v$HSK_VERSION" "unavailable"
-                      exit 0
-                    fi
-                  fi
+      hour=$(($(date +%s) / 3600))
+      state='{}'
+      if [ -s "$STATE_FILE" ]; then
+        state="$(jq -c . "$STATE_FILE" 2>/dev/null)" || state='{}'
+      fi
+      word="$(jq -c '.word // empty' <<< "$state")"
 
-                  IFS=$'\t' read -r word_id simplified pinyin tags <<< "$row"
+      case "''${1:-}" in
+        "") ;;
+        --announce)
+          announce "$FLASHGEN_WORD"
+          exit 0
+          ;;
+        --speak)
+          [ -z "$word" ] || speak_both "$word"
+          exit 0
+          ;;
+        --open)
+          if [ -n "$word" ]; then
+            xdg-open "$STUDY_URL/words/$(field "$word" .id)"
+          else
+            xdg-open "$STUDY_URL"
+          fi
+          exit 0
+          ;;
+        *)
+          emit "" "Unknown Flashgen action: $1" "unavailable"
+          exit 0
+          ;;
+      esac
 
-                  should_notify=0
-                  if [ "$stored_hour" != "$hour_key" ] && [ -n "$last_word_id" ]; then
-                    should_notify=1
-                  fi
-                  mkdir -p "$STATE_DIR"
-                  printf '%s\t%s\t%s\n' "$hour_key" "$word_id" "$offset" > "$STATE_FILE"
+      if [ -z "$word" ] || [ "$(jq .hour <<< "$state")" != "$hour" ]; then
+        previous_word="$word"
+        fetch_words
+        if [ ! -s "$WORDS_FILE" ]; then
+          emit "" "No Flashgen words: $STUDY_URL is unreachable" "unavailable"
+          exit 0
+        fi
+        state="$(next_state)"
+        if [ -z "$state" ]; then
+          emit "" "No words to learn" "unavailable"
+          exit 0
+        fi
+        mkdir -p "$STATE_DIR"
+        printf '%s\n' "$state" > "$STATE_FILE.tmp"
+        mv "$STATE_FILE.tmp" "$STATE_FILE"
+        word="$(jq -c .word <<< "$state")"
 
-                  definition="$(sqlite3 "$DB_PATH" "SELECT printf('%s', group_concat(definition, '; ')) FROM (SELECT definition FROM definitions WHERE word_id = $word_id AND length(trim(definition)) > 0 LIMIT 3);")"
-                  sentence="$(sqlite3 -separator $'\t' "$DB_PATH" "SELECT chinese, pinyin, english FROM sentences WHERE word_id = $word_id AND length(trim(chinese)) > 0 ORDER BY id LIMIT 1;")"
-                  display_text="$simplified"
+        if [ -n "$previous_word" ]; then
+          FLASHGEN_WORD="$word" setsid -f "$0" --announce >/dev/null 2>&1 </dev/null || true
+        fi
+      fi
 
-                  tooltip="HSK $HSK_LEVEL v$HSK_VERSION • $((offset + 1))/$count
-            $simplified
-            $pinyin"
-
-                  if [ -n "$definition" ]; then
-                    tooltip="$tooltip
-            $definition"
-                  fi
-
-                  if [ -n "$tags" ]; then
-                    tooltip="$tooltip
-            Tags: $tags"
-                  fi
-
-                  if [ -n "$sentence" ]; then
-                    IFS=$'\t' read -r sentence_zh sentence_py sentence_en <<< "$sentence"
-                    if [ -n "$sentence_zh" ]; then
-                      display_text="$display_text · $sentence_zh"
-                    fi
-                    tooltip="$tooltip
-
-            Example:
-            $sentence_zh
-            $sentence_py
-            $sentence_en"
-                  fi
-
-                  notify_body="$pinyin"
-                  if [ -n "$definition" ]; then
-                    notify_body="$notify_body"$'\n'"$definition"
-                  fi
-                  if [ -n "$tags" ]; then
-                    notify_body="$notify_body"$'\n'"Tags: $tags"
-                  fi
-                  if [ -n "$sentence" ]; then
-                    notify_body="$notify_body"$'\n\n'"Example:
-      $sentence_zh
-      $sentence_py
-      $sentence_en"
-                  fi
-
-                  if [ "$should_notify" -eq 1 ]; then
-                    FLASHGEN_NOTIFY_TITLE="$simplified" FLASHGEN_NOTIFY_BODY="$notify_body" \
-                      setsid -f "$0" --announce >/dev/null 2>&1 </dev/null || true
-                  fi
-
-                  emit "$display_text" "$tooltip" "word"
+      emit \
+        "$(field "$word" '[.headword, .sentence.text] | map(select(. != null)) | join(" · ")')" \
+        "$(field "$word" '.headword + (if .level then " · HSK \(.level)" else "" end)')"$'\n'"$(answer "$word")" \
+        "word"
     '';
   };
 in {

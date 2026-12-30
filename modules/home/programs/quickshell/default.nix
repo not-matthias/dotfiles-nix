@@ -117,22 +117,10 @@ in {
     flashgenWordOfHour = {
       enable = (lib.mkEnableOption "Flashgen passive word-of-the-hour Quickshell widget") // {default = true;};
 
-      dbPath = lib.mkOption {
+      studyUrl = lib.mkOption {
         type = lib.types.str;
-        default = "${config.home.homeDirectory}/Documents/technical/git/flashgen/data/sinostack.db";
-        description = "Mutable Flashgen SQLite database path.";
-      };
-
-      hskLevel = lib.mkOption {
-        type = lib.types.ints.between 1 9;
-        default = 3;
-        description = "HSK level to rotate through.";
-      };
-
-      hskVersion = lib.mkOption {
-        type = lib.types.enum [2 3];
-        default = 3;
-        description = "HSK version to read from the Flashgen database.";
+        default = "https://zh.pcnm.duckdns.org";
+        description = "Base URL of the Chinese language-study app that serves the words being learned.";
       };
 
       tts = {
