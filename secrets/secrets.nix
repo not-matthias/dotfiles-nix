@@ -44,5 +44,6 @@ in {
 
   "pi-mono-env.age".publicKeys = systems;
   "taskchampion-sync.age".publicKeys = systems;
+  "taskwarrior-web-env.age".publicKeys = systems;
   "hindsight-server-env.age".publicKeys = systems;
 }

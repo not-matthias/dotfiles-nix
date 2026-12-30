@@ -47,6 +47,9 @@
               "ORIGIN=https://todo.${domain}"
               "TASKWARRIOR_WEB_ALLOWED_HOST=todo.${domain}"
             ]);
+          systemd.user.services.taskwarrior-web.Service.EnvironmentFile =
+            lib.mkIf (osConfig.networking.hostName == "pc")
+            osConfig.age.secrets.taskwarrior-web-env.path;
           programs.cli-agents.programSkills.taskwarrior = ../../home/programs/cli-agents/shared/program-skills/taskwarrior;
 
           home.packages = with pkgs; [
@@ -127,6 +130,11 @@
       };
     }
     (lib.mkIf config.home-manager.users.${user}.services.taskwarrior-web.enable {
+      # GEMINI_API_KEY, which turns on voice input.
+      age.secrets.taskwarrior-web-env = {
+        file = ../../../secrets/taskwarrior-web-env.age;
+        owner = user;
+      };
       services.caddy.virtualHosts."todo.${domain}".extraConfig = ''
         encode zstd gzip
         reverse_proxy http://127.0.0.1:${toString config.home-manager.users.${user}.services.taskwarrior-web.port}
