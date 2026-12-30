@@ -17,3 +17,5 @@ programs = {
 ```
 
 In dotfiles-nix, `ast-grep scan` enforces this for directly assigned, comment-free, non-recursive singleton sets. It also runs as the `nix-single-attribute` pre-commit hook. Use `ast-grep scan --update-all` to fix findings, then format with Alejandra. Repeat for nested singleton chains.
+
+In omp's bash tool, `ast-grep` is a builtin that cannot parse Nix rules ("Fail to parse yaml as Rule"). Run the installed binary instead: `"$(type -ap ast-grep | head -1)" scan`.
