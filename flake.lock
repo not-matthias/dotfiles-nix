@@ -919,11 +919,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798635334,
-        "narHash": "sha256-gfh29GAwyS1/eZsMI8SkutI3IaFB3pAUvDM3gxaRF1w=",
+        "lastModified": 1798642305,
+        "narHash": "sha256-veK1dGzCdvOvYlznH3Gs67g+Q73zpxoOrHMZFkSEmak=",
         "ref": "refs/heads/main",
-        "rev": "de1d749e024ecb854c2446c208432c527293c9f8",
-        "revCount": 5,
+        "rev": "cbcd01c43b0482d2b5e24878ca8d770bfc6ab74c",
+        "revCount": 8,
         "type": "git",
         "url": "https://github.com/not-matthias/matej.git"
       },
