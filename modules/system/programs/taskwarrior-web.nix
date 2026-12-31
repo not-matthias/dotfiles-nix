@@ -21,25 +21,6 @@
           services.taskwarrior-web = {
             enable = osConfig.networking.hostName == "pc";
             port = 3020;
-            package = let
-              system = pkgs.stdenv.hostPlatform.system;
-              webPackage = flakes.taskwarrior-web.packages.${system}.default;
-              bun2nix = flakes.taskwarrior-web.inputs.bun2nix.packages.${system}.default;
-              # Generate from the pinned lockfile; upstream's bun.nix can lag behind it.
-              bunNix = pkgs.runCommand "taskwarrior-web-bun.nix" {nativeBuildInputs = [bun2nix];} ''
-                bun2nix --lock-file ${webPackage.src}/bun.lock --output-file "$out"
-              '';
-            in
-              webPackage.overrideAttrs {
-                bunDeps = bun2nix.fetchBunDeps {inherit bunNix;};
-                # Vite's SSR worker needs node:sqlite, which Bun's fake node lacks.
-                # Keep Bun dependency installation and the upstream runtime wrapper unchanged.
-                buildPhase = ''
-                  runHook preBuild
-                  ${pkgs.nodejs}/bin/node node_modules/vite/bin/vite.js build
-                  runHook postBuild
-                '';
-              };
           };
           systemd.user.services.taskwarrior-web.Service.Environment =
             lib.mkIf (osConfig.networking.hostName == "pc")
