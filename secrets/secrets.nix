@@ -42,6 +42,7 @@ in {
   "audiomuse-ai-env.age".publicKeys = systems;
   "language-study-env.age".publicKeys = systems;
   "flashgen-token.age".publicKeys = systems;
+  "github-runner-token.age".publicKeys = systems;
 
   "pi-mono-env.age".publicKeys = systems;
   "taskchampion-sync.age".publicKeys = systems;
