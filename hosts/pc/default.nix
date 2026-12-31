@@ -10,6 +10,7 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    ./github-runner.nix
     ./kernel-build.nix
     ../framework/work.nix
     nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
