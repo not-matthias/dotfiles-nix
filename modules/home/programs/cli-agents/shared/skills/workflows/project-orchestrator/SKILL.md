@@ -83,7 +83,7 @@ python3 <skill-dir>/scripts/pr-gate.py <owner/repo> <pr>
 ```
 
 - Exit 0 = ready, 1 = blocked with reasons, 2 = could not check. Merge only on 0. `--allow-no-checks` only when the policy says the repository has no CI.
-- The gate also waits for the Codex review of the head commit. No new review after a push: comment `@codex review`. Run the gate before every merge, also before a direct push that lands a PR.
+- The gate also waits for the Codex review of the head commit. No new review after a push: comment `@codex review`. Run the gate also before a direct push that lands a PR.
 - Checks pending: `gh pr checks <pr> --watch`. A job far slower than on the default branch is hung: report it.
 - Merge exactly the commit that passed. Default: fetch, confirm the base is its ancestor, `git push origin <full sha>:refs/heads/<base>`, check that the PR shows merged. Project wants a merge commit: `gh pr merge <pr> --merge --match-head-commit <sha>`.
 - Without a PR (`push-main`): same review and checks on the exact commit. Push only your own commits: check `git log origin/<base>..<sha>`.

@@ -108,17 +108,23 @@ def codex_blockers(comments, head):
     A failed review does not block, because waiting cannot fix it. Findings are
     checked through their threads: `has_unresolved_findings` is unreliable.
     """
-    for comment in comments:
-        state = CODEX_STATE.search(comment["body"])
-        if login(comment) != CODEX_LOGIN or not state:
-            continue
-        review = json.loads(state[1])["code_review"]
-        if review["commit_sha"] != head:
-            yield f"Codex has not reviewed the head commit: {comment['url']}"
-        elif review["status"] == "failed":
-            print("note: the Codex review failed, so it does not count as a review")
-        elif review["status"] != "completed":
-            yield f"Codex review is {review['status']}: {comment['url']}"
+    states = [
+        (comment["url"], state[1])
+        for comment in comments
+        if login(comment) == CODEX_LOGIN
+        and (state := CODEX_STATE.search(comment["body"]))
+    ]
+    if not states:
+        print("note: no Codex review state on this PR")
+        return
+    url, state = states[-1]
+    review = json.loads(state)["code_review"]
+    if review["commit_sha"] != head:
+        yield f"Codex has not reviewed the head commit: {url}"
+    elif review["status"] == "failed":
+        print("note: the Codex review failed, so it does not count as a review")
+    elif review["status"] != "completed":
+        yield f"Codex review is {review['status']}: {url}"
 
 
 def comment_blockers(comments, own_logins):
@@ -137,7 +143,10 @@ def comment_blockers(comments, own_logins):
             for other in comments
             if other is not comment
         )
-        if not (reacted or linked or is_answer):
+        is_request = (
+            login(comment) in own_logins and comment["body"].strip() == "@codex review"
+        )
+        if not (reacted or linked or is_answer or is_request):
             yield f"comment by {login(comment)} not acknowledged: {comment['url']}"
 
 
