@@ -34,10 +34,15 @@ in {
     user = "github-runner";
     # The default is below /run, where build output would count towards MemoryMax.
     workDir = workDir repo;
+    # Survives between jobs, unlike workDir. Nix and Cargo keep their downloads here.
+    extraEnvironment.XDG_CACHE_HOME = "/var/cache/github-runner/${repo}";
     serviceOverrides = {
+      CacheDirectory = "github-runner/${repo}";
       Slice = "github-runners.slice";
       # Fail only the job. The default stops the service, which then stays offline.
       OOMPolicy = "continue";
+      # Chromium drops its capabilities with capset and is killed if the call is blocked.
+      SystemCallFilter = ["capset"];
     };
   });
 }
