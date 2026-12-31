@@ -135,13 +135,6 @@
         file = ../../../secrets/taskwarrior-web-env.age;
         owner = user;
       };
-      # Text shared to the app arrives in a GET URL. Caddy stops at about 16 KB of headers, and this
-      # limit exists only for the whole server. The app allows 1 MiB as well.
-      services.caddy.globalConfig = ''
-        servers {
-          max_header_size 1MiB
-        }
-      '';
       services.caddy.virtualHosts."todo.${domain}".extraConfig = ''
         encode zstd gzip
         reverse_proxy http://127.0.0.1:${toString config.home-manager.users.${user}.services.taskwarrior-web.port}

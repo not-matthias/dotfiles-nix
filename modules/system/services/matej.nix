@@ -43,13 +43,6 @@ in {
     systemd.services.caddy.serviceConfig.SupplementaryGroups = [config.services.tailscaleAuth.group];
 
     services = {
-      # The phone keeps a connection open for notifications, and every probe wakes it. The default is 15
-      # seconds. The server sends a line every 10 minutes, so the probes only start when that stops.
-      caddy.globalConfig = ''
-        servers {
-          keepalive_idle 11m
-        }
-      '';
       # matej runs commands as the user, so being on the tailnet is not enough.
       caddy.virtualHosts."matej.${domain}".extraConfig = ''
         forward_auth unix/${authSocket} {
