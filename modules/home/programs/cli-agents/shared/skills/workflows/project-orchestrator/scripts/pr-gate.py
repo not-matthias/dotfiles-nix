@@ -7,6 +7,7 @@ Exit:  0 ready, 1 blocked (reasons on stdout), 2 could not check
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -23,6 +24,10 @@ THREAD_FIELDS = "isResolved comments(first: 100) { nodes { url author { login } 
 COMMENT_FIELDS = (
     "url body isMinimized author { login } reactionGroups { viewerHasReacted }"
 )
+
+
+CODEX_LOGIN = "chatgpt-codex-connector"
+CODEX_STATE = re.compile(r"<!-- codex-review-state:v1 (\{.*?\}) -->")
 
 
 def query(selection, repo, number, after=None):
@@ -97,6 +102,25 @@ def thread_blockers(threads, own_logins):
             yield f"thread resolved without a reply: {first['url']}"
 
 
+def codex_blockers(comments, head):
+    """Wait for the Codex review of the head commit.
+
+    A failed review does not block, because waiting cannot fix it. Findings are
+    checked through their threads: `has_unresolved_findings` is unreliable.
+    """
+    for comment in comments:
+        state = CODEX_STATE.search(comment["body"])
+        if login(comment) != CODEX_LOGIN or not state:
+            continue
+        review = json.loads(state[1])["code_review"]
+        if review["commit_sha"] != head:
+            yield f"Codex has not reviewed the head commit: {comment['url']}"
+        elif review["status"] == "failed":
+            print("note: the Codex review failed, so it does not count as a review")
+        elif review["status"] != "completed":
+            yield f"Codex review is {review['status']}: {comment['url']}"
+
+
 def comment_blockers(comments, own_logins):
     # The user may comment from the same account as the agent, so own comments are
     # not exempt. Only a comment that answers another one needs no answer itself.
@@ -147,6 +171,7 @@ def main():
     blockers = [
         *state_blockers(pr, args.allow_no_checks),
         *thread_blockers(threads, own_logins),
+        *codex_blockers(comments, pr["headRefOid"]),
         *comment_blockers(comments, own_logins),
     ]
     print(f"head: {pr['headRefOid']}")
