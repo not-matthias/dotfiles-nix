@@ -27,6 +27,8 @@ in {
         allowClientIds = ["7af28379-c8aa-468e-8b9a-949021609eb7"];
       };
 
+      services.restic.paths = ["/var/lib/taskchampion-sync-server"];
+
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [443];
 
       services.caddy.virtualHosts."todo-sync.${domain}".extraConfig = ''

@@ -135,6 +135,13 @@
         file = ../../../secrets/taskwarrior-web-env.age;
         owner = user;
       };
+      services.restic.paths = [
+        "/home/${user}/.task"
+        "/home/${user}/.local/share/taskwarrior-web"
+        # Updates of the Android app need the same signing key.
+        "/home/${user}/projects/taskwarrior-web/.android/project/android.keystore"
+        "/home/${user}/projects/taskwarrior-web/.android/project/twa-manifest.json"
+      ];
       services.caddy.virtualHosts."todo.${domain}".extraConfig = ''
         encode zstd gzip
         reverse_proxy http://127.0.0.1:${toString config.home-manager.users.${user}.services.taskwarrior-web.port}
