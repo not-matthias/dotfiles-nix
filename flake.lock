@@ -1851,11 +1851,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798721534,
-        "narHash": "sha256-vRF3JqhAG8Jt/LqRBdatRUPmc1JZ69ked54TYxjOwh4=",
+        "lastModified": 1798724235,
+        "narHash": "sha256-Y46WH6rbJAYw4BswRYoyEWADCgfevnK8j2QTcx+ndh4=",
         "ref": "refs/heads/main",
-        "rev": "78660154a9292f70c80c56fc44eb80c3ddd803f3",
-        "revCount": 260,
+        "rev": "1f5625c712b6ebdaea4bb5f2b3672c57d6a8ddb8",
+        "revCount": 268,
         "type": "git",
         "url": "https://github.com/not-matthias/taskwarrior-web.git"
       },
