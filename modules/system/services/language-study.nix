@@ -31,6 +31,8 @@ in {
         contentDbs = {
           de = "/var/lib/study-content/german.db";
           zh = "/var/lib/study-content/sinostack.db";
+          nl = "/var/lib/study-content/dutch.db";
+          es = "/var/lib/study-content/spanish.db";
         };
         environmentFile = config.age.secrets.language-study-env.path;
         host = "127.0.0.1";
