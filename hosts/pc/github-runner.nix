@@ -41,6 +41,8 @@ in {
       Slice = "github-runners.slice";
       # Fail only the job. The default stops the service, which then stays offline.
       OOMPolicy = "continue";
+      # A /tmp in RAM. Tests create many small databases, and time out when the disk is busy.
+      PrivateTmp = "disconnected";
       # Chromium drops its capabilities with capset and is killed if the call is blocked.
       SystemCallFilter = ["capset"];
     };
