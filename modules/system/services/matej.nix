@@ -74,7 +74,12 @@ in {
           header Content-Security-Policy "frame-ancestors 'none'"
           @page not path /assets-*
           header @page Cache-Control no-cache
-          header /assets-* Cache-Control "public, max-age=31536000, immutable"
+          # Only files that exist, or a browser would remember for a year that one is missing.
+          @asset {
+            path /assets-*
+            file
+          }
+          header @asset Cache-Control "public, max-age=31536000, immutable"
           file_server {
             precompressed br
           }
