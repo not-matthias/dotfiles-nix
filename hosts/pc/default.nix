@@ -403,6 +403,13 @@
     useDHCP = lib.mkDefault true;
   };
 
+  # Reserve only 512 MB of RAM for the iGPU; it borrows more through GTT.
+  # Options: /sys/class/drm/card*/device/uma/carveout_options. Needs a reboot.
+  # The firmware keeps the last value, so removing this rule does not undo it.
+  systemd.tmpfiles.rules = [
+    "w /sys/class/drm/card*/device/uma/carveout - - - - 0"
+  ];
+
   boot.loader = {
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;
