@@ -19,6 +19,7 @@ in {
     systemd.services.language-study = {
       # Caddy sets this header, so login limits count each visitor separately.
       environment.ADDRESS_HEADER = "X-Forwarded-For";
+      environment.FEATURE_COMMITMENTS = "not-matthias";
       # The path of the decrypted file stays the same, so systemd does not see a changed secret.
       restartTriggers = [config.age.secrets.language-study-env.file];
     };
