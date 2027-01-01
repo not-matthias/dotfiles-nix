@@ -1,5 +1,6 @@
 [
   ./activitywatch.nix
+  ./beeper-server.nix
   ./fingerprint-notify.nix
   ./gpg-agent.nix
   ./swayidle.nix
