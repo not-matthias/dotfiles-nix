@@ -6,7 +6,7 @@
   ...
 }: let
   cfg = config.services.sure;
-  version = "2026.12.9";
+  version = "2026.12.31";
 
   # Hardcoded secrets for testing (TODO: migrate to agenix for production)
   secretsFile = pkgs.writeText "sure-secrets" ''
