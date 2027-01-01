@@ -135,6 +135,21 @@
       });
     })
     (_self: super: {
+      # SHA-256 repositories (gitui-org/gitui#3001). Remove once a release after 0.28.1 is in nixpkgs.
+      gitui = super.gitui.overrideAttrs {
+        version = "0.28.1-unstable-2026-10-06";
+        src = super.fetchFromGitHub {
+          owner = "gitui-org";
+          repo = "gitui";
+          rev = "d7214eccb3cac52ce3f8d9ca18f218671821eeee";
+          hash = "sha256-XC0KKIgrUgrV4sTRt15AUkTqE2LNyXpNeWCeXHnZZ9Y=";
+        };
+        cargoHash = "sha256-8QVst4B3ksKvLUG6br0Tx0hSSou4WUbzTX+Y1aXEyXI=";
+        # nixpkgs builds libgit2 without SHA-256, so use the copy bundled with libgit2-sys.
+        preBuild = "export LIBGIT2_NO_VENDOR=0";
+      };
+    })
+    (_self: super: {
       horizon-launcher = super.callPackage ../../pkgs/horizon-launcher.nix {};
     })
     (_self: super: {
