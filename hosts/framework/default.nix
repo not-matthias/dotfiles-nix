@@ -88,6 +88,7 @@ in {
       openbot.enable = true;
       ghostty.enable = true;
       tern.enable = true;
+      matej.enable = true;
       plannotator.enable = true;
       handy.enable = true;
       choosr.enable = true;

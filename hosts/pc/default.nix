@@ -71,6 +71,7 @@
       git.settings.commit.gpgsign = lib.mkForce false;
       ghostty.enable = true;
       tern.enable = true;
+      matej.enable = true;
       rust = {
         enable = true;
         maintenance = {

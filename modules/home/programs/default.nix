@@ -35,6 +35,7 @@
   ./ghidra.nix
   ./lmstudio.nix
   ./lazygit.nix
+  ./matej.nix
   ./minecraft.nix
   ./neovim.nix
   ./niri-organize.nix
