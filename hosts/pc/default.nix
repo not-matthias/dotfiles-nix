@@ -197,6 +197,11 @@
         defaultStrategy = "quiet";
         strategyOnDischarging = "quiet";
       };
+      # "silent" holds 30% at any temperature, so a heavy load at night throttles.
+      schedule = {
+        enable = true;
+        strategy = "silent";
+      };
     };
   };
 
