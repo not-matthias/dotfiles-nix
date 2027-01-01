@@ -402,6 +402,12 @@
     # still possible to use this option, but it's recommended to use it in conjunction
     # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
     useDHCP = lib.mkDefault true;
+
+    # Beeper Server contacts these analytics hosts even with --no-telemetry.
+    hosts."0.0.0.0" = [
+      "es.beeper-tools.com"
+      "rudderstack.beeper-tools.com"
+    ];
   };
 
   # Reserve only 512 MB of RAM for the iGPU; it borrows more through GTT.
