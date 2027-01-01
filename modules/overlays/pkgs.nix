@@ -141,6 +141,10 @@
       slackcli = super.callPackage ../../pkgs/slackcli.nix {};
     })
     (_self: super: {
+      beeper-cli = super.callPackage ../../pkgs/beeper-cli.nix {};
+      beeper-server = super.callPackage ../../pkgs/beeper-server.nix {};
+    })
+    (_self: super: {
       env-redact = super.callPackage ../../pkgs/env-redact {};
     })
     (_self: super: {

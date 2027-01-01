@@ -109,6 +109,7 @@
 
     services = {
       activitywatch.enable = true;
+      beeper-server.enable = true;
       gpg-agent.enable = true;
     };
 
