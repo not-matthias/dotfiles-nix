@@ -57,4 +57,7 @@ Used by the `project-orchestrator` skill. Actions that are not listed: ask.
 
 ## Limits
 - <parallel workers, paid jobs, quiet hours>
+
+## Decisions
+- <rule from an answer of the user>. Why: <their reason, if given>
 ```
