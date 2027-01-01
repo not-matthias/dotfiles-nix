@@ -898,11 +898,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798826924,
-        "narHash": "sha256-qkbrF+dDuuVSW5fkKlbY7A5FVmMYyq79H58XvTIq41I=",
+        "lastModified": 1798829564,
+        "narHash": "sha256-TzeGThvrFrkjQxR53yQJUAN9dQZsTrLdYSyoTFnk29c=",
         "ref": "refs/heads/main",
-        "rev": "2a79b30abaf6ff1eae8bcd07d2136eb5747386b8",
-        "revCount": 140,
+        "rev": "e338af8b4bd783582a6c3f9ea626563aac8db57e",
+        "revCount": 145,
         "type": "git",
         "url": "https://github.com/not-matthias/language-study.git"
       },
@@ -1851,11 +1851,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798738171,
-        "narHash": "sha256-l7w+wJFuU/s248nl5YvbDe7z5Ubo6gTiFJzvuaeNIwk=",
+        "lastModified": 1798738781,
+        "narHash": "sha256-V+Q/icEo+R4TkvCEg5BAP+dkHqOc3xSaDinkpSs+qTE=",
         "ref": "refs/heads/main",
-        "rev": "15e1edbcdb5611c8c77ddc09aeab93a50ed2bdd1",
-        "revCount": 340,
+        "rev": "c137eedffc1fce4575091cc748d90fc510f03ec6",
+        "revCount": 346,
         "type": "git",
         "url": "https://github.com/not-matthias/taskwarrior-web.git"
       },
