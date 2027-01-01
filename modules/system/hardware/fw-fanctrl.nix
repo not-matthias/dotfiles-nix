@@ -214,7 +214,8 @@ in {
     systemd.timers.fw-fanctrl-schedule = lib.mkIf sched.enable {
       wantedBy = ["timers.target"];
       timerConfig = {
-        OnCalendar = "*:00/15";
+        # Undoes a strategy picked by hand, which would otherwise last until the daemon restarts.
+        OnCalendar = "*:00/5";
         Persistent = true;
       };
     };
