@@ -187,7 +187,7 @@ The “Current” columns below show the pins before updates, not the current re
 | plannotator | `0.28.5` | `0.28.8` | [Release](https://github.com/backnotprop/plannotator/releases/tag/v0.28.8) |
 | soulsync | `3.4.2` | `3.5.2` | [Release](https://github.com/Nezreka/SoulSync/releases/tag/3.5.2) |
 | terminal-browser | `0.8.1` | `0.13.4` | [Release](https://github.com/zenbu-labs/terminal-browser/releases/tag/v0.13.4) |
-| tldraw-offline | `1.19.0` | `1.21.0` | [Release](https://github.com/tldraw/tldraw-offline/releases/tag/v1.21.0) |
+| tldraw-offline | `1.19.0` | `1.21.0` | [Release](https://github.com/tldraw/tldraw-office/releases/tag/v1.21.0) |
 | OneLeet | `2.2.8` | `2.3.1` | [Linux installer](https://downloads.oneleet.com/agent/linux/Oneleet_2.3.1_amd64.deb); endpoint returned HTTP 200 |
 
 ### IDA ecosystem
